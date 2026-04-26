@@ -16,7 +16,7 @@ func (s *FinanceServer) CreatePrepayment(ctx context.Context, req *financev1.Cre
 	var p financev1.Prepayment
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO prepayments (tenant_id, customer_id, supplier_id, amount, prepayment_date)
-		 VALUES ($1, NULLIF($2,''), NULLIF($3,''), $4, $5)
+		 VALUES ($1, NULLIF($2,'')::UUID, NULLIF($3,'')::UUID, $4, $5)
 		 RETURNING id, tenant_id, COALESCE(customer_id::text,''), COALESCE(supplier_id::text,''), amount::text, prepayment_date::text, applied_amount::text, status`,
 		tenantID, req.CustomerId, req.SupplierId, req.Amount, req.PrepaymentDate,
 	).Scan(&p.Id, &p.TenantId, &p.CustomerId, &p.SupplierId, &p.Amount, &p.PrepaymentDate, &p.AppliedAmount, &p.Status)
