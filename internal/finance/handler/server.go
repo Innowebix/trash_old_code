@@ -348,182 +348,6 @@ func (s *FinanceServer) CreateSupplierInvoice(ctx context.Context, req *financev
 }
 
 
-func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.PostSupplierInvoiceRequest) (*financev1.PostSupplierInvoiceResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
-
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to begin transaction")
-	}
-	defer tx.Rollback()
-
-	var supplierID, invStatus, totalAmount string
-	err = tx.QueryRowContext(ctx,
-		`SELECT supplier_id, status, total_amount::text FROM supplier_invoices
-		 WHERE id = $1 AND tenant_id = $2 FOR UPDATE`,
-		req.InvoiceId, tenantID).Scan(&supplierID, &invStatus, &totalAmount)
-	if err != nil {
-		return nil, status.Error(codes.NotFound, "invoice not found")
-	}
-	if invStatus != "Draft" {
-		return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
-	}
-
-	var apAccountID string
-	err = tx.QueryRowContext(ctx,
-		`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_type = 'Liability' AND is_control_account = true LIMIT 1`,
-		tenantID).Scan(&apAccountID)
-	if err != nil {
-		return nil, status.Error(codes.FailedPrecondition, "no AP control account found")
-	}
-
-	_, err = tx.ExecContext(ctx,
-		`UPDATE supplier_invoices SET status = 'Approved', updated_at = now() WHERE id = $1`, req.InvoiceId)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to approve invoice")
-	}
-
-	entryDate := time.Now().Format("2006-01-02")
-	var entryNumber int64
-	err = tx.QueryRowContext(ctx,
-		`INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
-		 VALUES ($1, 'journal_entry_number', 1)
-		 ON CONFLICT (tenant_id, sequence_name) DO UPDATE SET current_value = tenant_sequences.current_value + 1
-		 RETURNING current_value`, tenantID).Scan(&entryNumber)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to generate entry number")
-	}
-
-	var periodID string
-	err = tx.QueryRowContext(ctx,
-		`SELECT fp.id FROM fiscal_periods fp
-		 JOIN fiscal_years fy ON fp.fiscal_year_id = fy.id
-		 WHERE fy.tenant_id = $1 AND fp.is_open AND CURRENT_DATE BETWEEN fp.start_date AND fp.end_date`,
-		tenantID).Scan(&periodID)
-	if err != nil {
-		return nil, status.Error(codes.FailedPrecondition, "no open period for today")
-	}
-
-	var journalID string
-	err = tx.QueryRowContext(ctx,
-		`INSERT INTO journal_entries (tenant_id, entry_number, fiscal_period_id, entry_date, reference, description, source_type, source_id)
-		 VALUES ($1, $2, $3, $4, $5, $6, 'ap_invoice', $7)
-		 RETURNING id`,
-		tenantID, entryNumber, periodID, entryDate, req.InvoiceId, "Supplier invoice posting", req.InvoiceId,
-	).Scan(&journalID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to create journal entry")
-	}
-
-	// Credit AP
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-		 VALUES ($1, $2, 0, $3, 'Supplier invoice')`,
-		journalID, apAccountID, totalAmount)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to insert AP credit line")
-	}
-
-	// Debit expense lines (using SQL arithmetic)
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-		 SELECT $1, sil.account_id, (sil.quantity * sil.unit_price), 0, sil.description
-		 FROM supplier_invoice_lines sil
-		 WHERE sil.invoice_id = $2`,
-		journalID, req.InvoiceId)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to insert expense debit lines")
-	}
-
-	// Tax determination (jurisdiction‑based) – simple Go‑computed version
-	taxInfo, _ := s.determineTax(ctx, tenantID)
-	if taxInfo != nil {
-		// fetch the total net amount from invoice lines
-		var netAmount string
-		err := tx.QueryRowContext(ctx,
-			`SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
-			 FROM supplier_invoice_lines
-			 WHERE invoice_id = $1`, req.InvoiceId).Scan(&netAmount)
-		if err == nil && netAmount != "" && netAmount != "0" {
-			netRat, _ := new(big.Rat).SetString(netAmount)
-			taxRateRat, _ := new(big.Rat).SetString(taxInfo.TaxRate)
-			taxAmount := new(big.Rat).Mul(netRat, taxRateRat)
-			taxAmount.Quo(taxAmount, big.NewRat(100, 1))
-			taxStr := ratToDecimalString(taxAmount)
-
-			if taxInfo.IsRecoverable {
-				var inputTaxAcctID string
-				_ = tx.QueryRowContext(ctx,
-					`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
-					tenantID).Scan(&inputTaxAcctID)
-				if inputTaxAcctID != "" {
-					_, _ = tx.ExecContext(ctx,
-						`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-						 VALUES ($1, $2, $3, 0, 'Input tax')`,
-						journalID, inputTaxAcctID, taxStr)
-				}
-			} else {
-				_, _ = tx.ExecContext(ctx,
-					`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-					 VALUES ($1, $2, $3, 0, 'Tax')`,
-					journalID, taxInfo.TaxAccountID, taxStr)
-			}
-		}
-	} else {
-		// Fallback: use tax_rate from invoice lines if provided
-		var inputTaxAccountID string
-		_ = tx.QueryRowContext(ctx,
-			`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
-			tenantID).Scan(&inputTaxAccountID)
-		if inputTaxAccountID != "" {
-			_, _ = tx.ExecContext(ctx,
-				`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-				 SELECT $1, $4,
-				        (sil.quantity * sil.unit_price * sil.tax_rate / 100),
-				        0,
-				        'Input tax on ' || sil.description
-				 FROM supplier_invoice_lines sil
-				 WHERE sil.invoice_id = $2 AND sil.tax_rate > 0
-				   AND EXISTS (SELECT 1 FROM tax_codes tc WHERE tc.tenant_id = $3 AND tc.tax_rate = sil.tax_rate AND tc.is_recoverable = true)`,
-				journalID, req.InvoiceId, tenantID, inputTaxAccountID)
-		}
-	}
-
-	// Post journal entry and update balances
-	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to mark journal entry posted")
-	}
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
-		 SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
-		        SUM(jel.debit_amount), SUM(jel.credit_amount)
-		 FROM journal_entries je JOIN journal_entry_lines jel ON je.id = jel.journal_entry_id
-		 WHERE je.id = $1
-		 GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
-		 ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
-		    period_debit = account_balances.period_debit + EXCLUDED.period_debit,
-		    period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
-		journalID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to update balances")
-	}
-
-	_, err = tx.ExecContext(ctx,
-		`UPDATE supplier_invoices SET journal_entry_id = $1 WHERE id = $2`, journalID, req.InvoiceId)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to link journal entry")
-	}
-
-	if err := tx.Commit(); err != nil {
-		return nil, status.Error(codes.Internal, "failed to commit posting")
-	}
-
-	return &financev1.PostSupplierInvoiceResponse{JournalEntryId: journalID}, nil
-}
 
 // ---------- Customers ----------
 func (s *FinanceServer) CreateCustomer(ctx context.Context, req *financev1.CreateCustomerRequest) (*financev1.CreateCustomerResponse, error) {
@@ -612,156 +436,6 @@ func (s *FinanceServer) CreateCustomerInvoice(ctx context.Context, req *financev
 }
 
 
-func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.PostCustomerInvoiceRequest) (*financev1.PostCustomerInvoiceResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to begin transaction")
-	}
-	defer tx.Rollback()
-
-	var customerID, invStatus, totalAmount string
-	err = tx.QueryRowContext(ctx,
-		`SELECT customer_id, status, total_amount::text FROM customer_invoices
-		 WHERE id = $1 AND tenant_id = $2 FOR UPDATE`,
-		req.InvoiceId, tenantID).Scan(&customerID, &invStatus, &totalAmount)
-	if err != nil {
-		return nil, status.Error(codes.NotFound, "invoice not found")
-	}
-	if invStatus != "Draft" {
-		return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
-	}
-
-	var arAccountID string
-	err = tx.QueryRowContext(ctx,
-		`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_type = 'Asset' AND is_control_account = true LIMIT 1`,
-		tenantID).Scan(&arAccountID)
-	if err != nil {
-		err = tx.QueryRowContext(ctx,
-			`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_name ILIKE '%receivable%' LIMIT 1`,
-			tenantID).Scan(&arAccountID)
-		if err != nil {
-			return nil, status.Error(codes.FailedPrecondition, "no AR control account found")
-		}
-	}
-
-	_, err = tx.ExecContext(ctx,
-		`UPDATE customer_invoices SET status = 'Sent', updated_at = now() WHERE id = $1`, req.InvoiceId)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to update invoice status")
-	}
-
-	entryDate := time.Now().Format("2006-01-02")
-	var entryNumber int64
-	err = tx.QueryRowContext(ctx,
-		`INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
-		 VALUES ($1, 'journal_entry_number', 1)
-		 ON CONFLICT (tenant_id, sequence_name) DO UPDATE SET current_value = tenant_sequences.current_value + 1
-		 RETURNING current_value`, tenantID).Scan(&entryNumber)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to generate entry number")
-	}
-	var periodID string
-	err = tx.QueryRowContext(ctx,
-		`SELECT fp.id FROM fiscal_periods fp
-		 JOIN fiscal_years fy ON fp.fiscal_year_id = fy.id
-		 WHERE fy.tenant_id = $1 AND fp.is_open AND CURRENT_DATE BETWEEN fp.start_date AND fp.end_date`,
-		tenantID).Scan(&periodID)
-	if err != nil {
-		return nil, status.Error(codes.FailedPrecondition, "no open period for today")
-	}
-
-	var journalID string
-	err = tx.QueryRowContext(ctx,
-		`INSERT INTO journal_entries (tenant_id, entry_number, fiscal_period_id, entry_date, reference, description, source_type, source_id)
-		 VALUES ($1, $2, $3, $4, $5, $6, 'ar_invoice', $7)
-		 RETURNING id`,
-		tenantID, entryNumber, periodID, entryDate, req.InvoiceId, "Customer invoice posting", req.InvoiceId,
-	).Scan(&journalID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to create journal entry")
-	}
-
-	// Debit AR
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-		 VALUES ($1, $2, $3, 0, 'Customer invoice')`,
-		journalID, arAccountID, totalAmount)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to insert AR debit line")
-	}
-
-	// Credit revenue lines
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-		 SELECT $1, cil.account_id, 0, (cil.quantity * cil.unit_price), cil.description
-		 FROM customer_invoice_lines cil
-		 WHERE cil.invoice_id = $2`,
-		journalID, req.InvoiceId)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to insert revenue credit lines")
-	}
-
-	// Output tax determination
-	taxInfo, _ := s.determineTax(ctx, tenantID)
-	if taxInfo != nil {
-		// Credit Tax Payable account from the tax code (non‑recoverable for output tax)
-		_, _ = tx.ExecContext(ctx,
-			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-			 SELECT $1, $4,
-			        0,
-			        (cil.quantity * cil.unit_price * $5::numeric / 100),
-			        'Output tax on ' || cil.description
-			 FROM customer_invoice_lines cil
-			 WHERE cil.invoice_id = $2`,
-			journalID, req.InvoiceId, tenantID, taxInfo.TaxAccountID, taxInfo.TaxRate)
-	} else {
-		// Fallback: use tax_rate from invoice lines
-		_, _ = tx.ExecContext(ctx,
-			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-			 SELECT $1, (SELECT tc.tax_account_id FROM tax_codes tc WHERE tc.tenant_id = $3 AND tc.tax_rate = cil.tax_rate LIMIT 1),
-			        0,
-			        (cil.quantity * cil.unit_price * cil.tax_rate / 100),
-			        'Output tax on ' || cil.description
-			 FROM customer_invoice_lines cil
-			 WHERE cil.invoice_id = $2 AND cil.tax_rate > 0`,
-			journalID, req.InvoiceId, tenantID)
-	}
-
-	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to mark journal entry posted")
-	}
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
-		 SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
-		        SUM(jel.debit_amount), SUM(jel.credit_amount)
-		 FROM journal_entries je JOIN journal_entry_lines jel ON je.id = jel.journal_entry_id
-		 WHERE je.id = $1
-		 GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
-		 ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
-		    period_debit = account_balances.period_debit + EXCLUDED.period_debit,
-		    period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
-		journalID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to update balances")
-	}
-
-	_, err = tx.ExecContext(ctx,
-		`UPDATE customer_invoices SET journal_entry_id = $1 WHERE id = $2`, journalID, req.InvoiceId)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to link journal entry")
-	}
-
-	if err := tx.Commit(); err != nil {
-		return nil, status.Error(codes.Internal, "failed to commit posting")
-	}
-
-	return &financev1.PostCustomerInvoiceResponse{JournalEntryId: journalID}, nil
-}
 
 // ---------- Receipts ----------
 func (s *FinanceServer) CreateReceipt(ctx context.Context, req *financev1.CreateReceiptRequest) (*financev1.CreateReceiptResponse, error) {
@@ -1206,5 +880,367 @@ func (s *FinanceServer) GetAgedPayables(ctx context.Context, req *financev1.Aged
 	return &financev1.AgedPayablesResponse{
 		Lines:          lines,
 		TotalOutstanding: ratToDecimalString(total),
+	}, nil
+}
+
+# ==================== REPLACE PostSupplierInvoice ====================
+func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.PostSupplierInvoiceRequest) (*financev1.PostSupplierInvoiceResponse, error) {
+    tenantID := auth.GetTenantID(ctx)
+    if tenantID == "" {
+        return nil, status.Error(codes.Unauthenticated, "tenant context missing")
+    }
+
+    tx, err := s.DB.BeginTx(ctx, nil)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to begin transaction")
+    }
+    defer tx.Rollback()
+
+    var supplierID, invStatus, totalAmountStr string
+    err = tx.QueryRowContext(ctx,
+        `SELECT supplier_id, status, COALESCE(total_amount::text,'0') FROM supplier_invoices
+         WHERE id = $1 AND tenant_id = $2 FOR UPDATE`,
+        req.InvoiceId, tenantID).Scan(&supplierID, &invStatus, &totalAmountStr)
+    if err != nil {
+        return nil, status.Error(codes.NotFound, "invoice not found")
+    }
+    if invStatus != "Draft" {
+        return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
+    }
+
+    // Find AP control account
+    var apAccountID string
+    err = tx.QueryRowContext(ctx,
+        `SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_type = 'Liability' AND is_control_account = true LIMIT 1`,
+        tenantID).Scan(&apAccountID)
+    if err != nil {
+        return nil, status.Error(codes.FailedPrecondition, "no AP control account found")
+    }
+
+    // Approve invoice
+    _, err = tx.ExecContext(ctx,
+        `UPDATE supplier_invoices SET status = 'Approved', updated_at = now() WHERE id = $1`, req.InvoiceId)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to approve invoice")
+    }
+
+    // Compute net expense from lines
+    var netAmountStr string
+    err = tx.QueryRowContext(ctx,
+        `SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
+         FROM supplier_invoice_lines
+         WHERE invoice_id = $1`, req.InvoiceId).Scan(&netAmountStr)
+    if err != nil {
+        netAmountStr = "0"
+    }
+    netRat, _ := new(big.Rat).SetString(netAmountStr)
+
+    // Determine tax
+    taxInfo, _ := s.determineTax(ctx, tenantID)
+    taxRat := new(big.Rat).SetInt64(0)
+    if taxInfo != nil && taxInfo.TaxRate != "" {
+        taxRateRat, _ := new(big.Rat).SetString(taxInfo.TaxRate)
+        taxRat.Mul(netRat, taxRateRat)
+        taxRat.Quo(taxRat, big.NewRat(100, 1))
+    }
+
+    grossRat := new(big.Rat).Add(netRat, taxRat)
+    grossAmount := ratToDecimalString(grossRat)
+    taxStr := ratToDecimalString(taxRat)
+
+    // Create journal entry
+    entryDate := time.Now().Format("2006-01-02")
+    var entryNumber int64
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
+         VALUES ($1, 'journal_entry_number', 1)
+         ON CONFLICT (tenant_id, sequence_name) DO UPDATE SET current_value = tenant_sequences.current_value + 1
+         RETURNING current_value`, tenantID).Scan(&entryNumber)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to generate entry number")
+    }
+
+    var periodID string
+    err = tx.QueryRowContext(ctx,
+        `SELECT fp.id FROM fiscal_periods fp
+         JOIN fiscal_years fy ON fp.fiscal_year_id = fy.id
+         WHERE fy.tenant_id = $1 AND fp.is_open AND CURRENT_DATE BETWEEN fp.start_date AND fp.end_date`,
+        tenantID).Scan(&periodID)
+    if err != nil {
+        return nil, status.Error(codes.FailedPrecondition, "no open period for today")
+    }
+
+    var journalID string
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO journal_entries (tenant_id, entry_number, fiscal_period_id, entry_date, reference, description, source_type, source_id)
+         VALUES ($1, $2, $3, $4, $5, $6, 'ap_invoice', $7)
+         RETURNING id`,
+        tenantID, entryNumber, periodID, entryDate, req.InvoiceId, "Supplier invoice posting", req.InvoiceId,
+    ).Scan(&journalID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to create journal entry")
+    }
+
+    // Credit AP (gross)
+    _, err = tx.ExecContext(ctx,
+        `INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+         VALUES ($1, $2, 0, $3, 'Supplier invoice')`,
+        journalID, apAccountID, grossAmount)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to insert AP credit line")
+    }
+
+    // Debit expense (net, per line)
+    _, err = tx.ExecContext(ctx,
+        `INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+         SELECT $1, sil.account_id, (COALESCE(sil.quantity,0) * COALESCE(sil.unit_price,0)), 0, sil.description
+         FROM supplier_invoice_lines sil
+         WHERE sil.invoice_id = $2`,
+        journalID, req.InvoiceId)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to insert expense debit lines")
+    }
+
+    // Debit tax (if any)
+    if taxRat.Sign() > 0 && taxInfo != nil {
+        var taxDebitAccountID string
+        if taxInfo.IsRecoverable {
+            _ = tx.QueryRowContext(ctx,
+                `SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
+                tenantID).Scan(&taxDebitAccountID)
+        }
+        if taxDebitAccountID == "" {
+            taxDebitAccountID = taxInfo.TaxAccountID
+        }
+        _, _ = tx.ExecContext(ctx,
+            `INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+             VALUES ($1, $2, $3, 0, 'Input tax')`,
+            journalID, taxDebitAccountID, taxStr)
+    }
+
+    // Balance check
+    var dr, cr string
+    _ = tx.QueryRowContext(ctx,
+        `SELECT SUM(debit_amount)::text, SUM(credit_amount)::text FROM journal_entry_lines WHERE journal_entry_id = $1`,
+        journalID).Scan(&dr, &cr)
+    drRat, _ := new(big.Rat).SetString(dr)
+    crRat, _ := new(big.Rat).SetString(cr)
+    if drRat.Cmp(crRat) != 0 {
+        return nil, status.Error(codes.InvalidArgument, "journal entry unbalanced")
+    }
+
+    // Post
+    _, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to mark posted")
+    }
+    _, err = tx.ExecContext(ctx,
+        `INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
+         SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
+                SUM(jel.debit_amount), SUM(jel.credit_amount)
+         FROM journal_entries je JOIN journal_entry_lines jel ON je.id = jel.journal_entry_id
+         WHERE je.id = $1
+         GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
+         ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
+            period_debit = account_balances.period_debit + EXCLUDED.period_debit,
+            period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
+        journalID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to update balances")
+    }
+
+    _, err = tx.ExecContext(ctx,
+        `UPDATE supplier_invoices SET journal_entry_id = $1 WHERE id = $2`, journalID, req.InvoiceId)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to link journal entry")
+    }
+
+    if err := tx.Commit(); err != nil {
+        return nil, status.Error(codes.Internal, "failed to commit posting")
+    }
+
+    return &financev1.PostSupplierInvoiceResponse{JournalEntryId: journalID}, nil
+}
+
+# ==================== REPLACE PostCustomerInvoice ====================
+func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.PostCustomerInvoiceRequest) (*financev1.PostCustomerInvoiceResponse, error) {
+    tenantID := auth.GetTenantID(ctx)
+    if tenantID == "" {
+        return nil, status.Error(codes.Unauthenticated, "tenant context missing")
+    }
+    tx, err := s.DB.BeginTx(ctx, nil)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to begin transaction")
+    }
+    defer tx.Rollback()
+
+    var customerID, invStatus, totalAmountStr string
+    err = tx.QueryRowContext(ctx,
+        `SELECT customer_id, status, COALESCE(total_amount::text,'0') FROM customer_invoices
+         WHERE id = $1 AND tenant_id = $2 FOR UPDATE`,
+        req.InvoiceId, tenantID).Scan(&customerID, &invStatus, &totalAmountStr)
+    if err != nil {
+        return nil, status.Error(codes.NotFound, "invoice not found")
+    }
+    if invStatus != "Draft" {
+        return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
+    }
+
+    var arAccountID string
+    err = tx.QueryRowContext(ctx,
+        `SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_type = 'Asset' AND is_control_account = true LIMIT 1`,
+        tenantID).Scan(&arAccountID)
+    if err != nil {
+        return nil, status.Error(codes.FailedPrecondition, "no AR control account found")
+    }
+
+    _, err = tx.ExecContext(ctx,
+        `UPDATE customer_invoices SET status = 'Sent', updated_at = now() WHERE id = $1`, req.InvoiceId)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to update invoice status")
+    }
+
+    // Net revenue
+    var netAmountStr string
+    err = tx.QueryRowContext(ctx,
+        `SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
+         FROM customer_invoice_lines
+         WHERE invoice_id = $1`, req.InvoiceId).Scan(&netAmountStr)
+    if err != nil {
+        netAmountStr = "0"
+    }
+    netRat, _ := new(big.Rat).SetString(netAmountStr)
+
+    // Tax
+    taxInfo, _ := s.determineTax(ctx, tenantID)
+    taxRat := new(big.Rat).SetInt64(0)
+    if taxInfo != nil && taxInfo.TaxRate != "" {
+        taxRateRat, _ := new(big.Rat).SetString(taxInfo.TaxRate)
+        taxRat.Mul(netRat, taxRateRat)
+        taxRat.Quo(taxRat, big.NewRat(100, 1))
+    }
+
+    grossRat := new(big.Rat).Add(netRat, taxRat)
+    grossAmount := ratToDecimalString(grossRat)
+    taxStr := ratToDecimalString(taxRat)
+
+    // Journal entry
+    entryDate := time.Now().Format("2006-01-02")
+    var entryNumber int64
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
+         VALUES ($1, 'journal_entry_number', 1)
+         ON CONFLICT (tenant_id, sequence_name) DO UPDATE SET current_value = tenant_sequences.current_value + 1
+         RETURNING current_value`, tenantID).Scan(&entryNumber)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to generate entry number")
+    }
+    var periodID string
+    err = tx.QueryRowContext(ctx,
+        `SELECT fp.id FROM fiscal_periods fp
+         JOIN fiscal_years fy ON fp.fiscal_year_id = fy.id
+         WHERE fy.tenant_id = $1 AND fp.is_open AND CURRENT_DATE BETWEEN fp.start_date AND fp.end_date`,
+        tenantID).Scan(&periodID)
+    if err != nil {
+        return nil, status.Error(codes.FailedPrecondition, "no open period for today")
+    }
+
+    var journalID string
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO journal_entries (tenant_id, entry_number, fiscal_period_id, entry_date, reference, description, source_type, source_id)
+         VALUES ($1, $2, $3, $4, $5, $6, 'ar_invoice', $7)
+         RETURNING id`,
+        tenantID, entryNumber, periodID, entryDate, req.InvoiceId, "Customer invoice posting", req.InvoiceId,
+    ).Scan(&journalID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to create journal entry")
+    }
+
+    // Debit AR (gross)
+    _, err = tx.ExecContext(ctx,
+        `INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+         VALUES ($1, $2, $3, 0, 'Customer invoice')`,
+        journalID, arAccountID, grossAmount)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to insert AR debit line")
+    }
+
+    // Credit revenue (net)
+    _, err = tx.ExecContext(ctx,
+        `INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+         SELECT $1, cil.account_id, 0, (COALESCE(cil.quantity,0) * COALESCE(cil.unit_price,0)), cil.description
+         FROM customer_invoice_lines cil
+         WHERE cil.invoice_id = $2`,
+        journalID, req.InvoiceId)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to insert revenue credit lines")
+    }
+
+    // Credit tax payable (if tax)
+    if taxRat.Sign() > 0 && taxInfo != nil {
+        _, _ = tx.ExecContext(ctx,
+            `INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+             VALUES ($1, $2, 0, $3, 'Output tax')`,
+            journalID, taxInfo.TaxAccountID, taxStr)
+    }
+
+    // Balance check
+    var dr, cr string
+    _ = tx.QueryRowContext(ctx,
+        `SELECT SUM(debit_amount)::text, SUM(credit_amount)::text FROM journal_entry_lines WHERE journal_entry_id = $1`,
+        journalID).Scan(&dr, &cr)
+    drRat, _ := new(big.Rat).SetString(dr)
+    crRat, _ := new(big.Rat).SetString(cr)
+    if drRat.Cmp(crRat) != 0 {
+        return nil, status.Error(codes.InvalidArgument, "journal entry unbalanced")
+    }
+
+    // Post
+    _, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to mark journal entry posted")
+    }
+    _, err = tx.ExecContext(ctx,
+        `INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
+         SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
+                SUM(jel.debit_amount), SUM(jel.credit_amount)
+         FROM journal_entries je JOIN journal_entry_lines jel ON je.id = jel.journal_entry_id
+         WHERE je.id = $1
+         GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
+         ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
+            period_debit = account_balances.period_debit + EXCLUDED.period_debit,
+            period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
+        journalID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to update balances")
+    }
+
+    _, err = tx.ExecContext(ctx,
+        `UPDATE customer_invoices SET journal_entry_id = $1 WHERE id = $2`, journalID, req.InvoiceId)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to link journal entry")
+    }
+
+    if err := tx.Commit(); err != nil {
+        return nil, status.Error(codes.Internal, "failed to commit posting")
+    }
+
+    return &financev1.PostCustomerInvoiceResponse{JournalEntryId: journalID}, nil
+}
+
+# ==================== ADD determineTax helper (at the bottom) ====================
+type taxInfo struct {
+	TaxRate       string
+	IsRecoverable bool
+	TaxAccountID  string
+}
+
+// determineTax returns tax configuration for the tenant (stub for now)
+func (s *FinanceServer) determineTax(ctx context.Context, tenantID string) (*taxInfo, error) {
+	// TODO: later replace this with a real query to a tax_rates or tax_settings table
+	return &taxInfo{
+		TaxRate:       "0",   // change to "18" / "5" etc. when you add real tax
+		IsRecoverable: true,
+		TaxAccountID:  "",
 	}, nil
 }
