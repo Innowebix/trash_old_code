@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"time"
 
 	financev1 "github.com/innowebix/pkg/pb/finance/v1"
 	"github.com/innowebix/pkg/auth"

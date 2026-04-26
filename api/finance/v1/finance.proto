@@ -4,109 +4,196 @@ package finance.v1;
 
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
+// -----------------------------------------------------------------
+// FinanceService — all RPCs
+// -----------------------------------------------------------------
 service FinanceService {
+  // Chart of Accounts
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
   rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+  // Journal Entries
   rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse);
   rpc PostJournalEntry(PostJournalEntryRequest) returns (PostJournalEntryResponse);
   rpc GetJournalEntry(GetJournalEntryRequest) returns (GetJournalEntryResponse);
+  // Suppliers
   rpc CreateSupplier(CreateSupplierRequest) returns (CreateSupplierResponse);
+  // Supplier Invoices
   rpc CreateSupplierInvoice(CreateSupplierInvoiceRequest) returns (CreateSupplierInvoiceResponse);
   rpc PostSupplierInvoice(PostSupplierInvoiceRequest) returns (PostSupplierInvoiceResponse);
+  // Customers
   rpc CreateCustomer(CreateCustomerRequest) returns (CreateCustomerResponse);
+  // Customer Invoices
   rpc CreateCustomerInvoice(CreateCustomerInvoiceRequest) returns (CreateCustomerInvoiceResponse);
   rpc PostCustomerInvoice(PostCustomerInvoiceRequest) returns (PostCustomerInvoiceResponse);
+  // Receipts
   rpc CreateReceipt(CreateReceiptRequest) returns (CreateReceiptResponse);
   rpc PostReceipt(PostReceiptRequest) returns (PostReceiptResponse);
+  // Fiscal Period Management
   rpc CreateFiscalYear(CreateFiscalYearRequest) returns (CreateFiscalYearResponse);
   rpc CreateFiscalPeriod(CreateFiscalPeriodRequest) returns (CreateFiscalPeriodResponse);
   rpc ClosePeriod(ClosePeriodRequest) returns (ClosePeriodResponse);
   rpc OpenPeriod(OpenPeriodRequest) returns (OpenPeriodResponse);
+  // Trial Balance
   rpc GetTrialBalance(TrialBalanceRequest) returns (TrialBalanceResponse);
+  // Aged Reports
   rpc GetAgedReceivables(AgedReceivablesRequest) returns (AgedReceivablesResponse);
   rpc GetAgedPayables(AgedPayablesRequest) returns (AgedPayablesResponse);
+  // Tax Engine
   rpc CreateTaxCode(CreateTaxCodeRequest) returns (CreateTaxCodeResponse);
   rpc ListTaxCodes(ListTaxCodesRequest) returns (ListTaxCodesResponse);
   rpc GetTaxTransactions(GetTaxTransactionsRequest) returns (GetTaxTransactionsResponse);
+  // Fixed Assets
   rpc CreateFixedAsset(CreateFixedAssetRequest) returns (CreateFixedAssetResponse);
   rpc ListFixedAssets(ListFixedAssetsRequest) returns (ListFixedAssetsResponse);
   rpc RunDepreciation(RunDepreciationRequest) returns (RunDepreciationResponse);
   rpc GetDepreciationSchedule(GetDepreciationScheduleRequest) returns (GetDepreciationScheduleResponse);
+  // Bank Reconciliation
   rpc CreateBankAccount(CreateBankAccountRequest) returns (CreateBankAccountResponse);
   rpc ListBankAccounts(ListBankAccountsRequest) returns (ListBankAccountsResponse);
   rpc ImportBankStatement(ImportBankStatementRequest) returns (ImportBankStatementResponse);
   rpc AutoMatch(AutoMatchRequest) returns (AutoMatchResponse);
   rpc ManualMatch(ManualMatchRequest) returns (ManualMatchResponse);
   rpc GetUnreconciled(GetUnreconciledRequest) returns (GetUnreconciledResponse);
+  // Audit Trail
   rpc GetAuditTrail(GetAuditTrailRequest) returns (GetAuditTrailResponse);
+  // Multi‑Currency
   rpc CreateExchangeRate(CreateExchangeRateRequest) returns (CreateExchangeRateResponse);
   rpc RunRevaluation(RunRevaluationRequest) returns (RunRevaluationResponse);
+  // Workflow Engine
   rpc CreateWorkflow(CreateWorkflowRequest) returns (CreateWorkflowResponse);
   rpc StartWorkflow(StartWorkflowRequest) returns (StartWorkflowResponse);
   rpc ApproveTask(ApproveTaskRequest) returns (ApproveTaskResponse);
   rpc RejectTask(RejectTaskRequest) returns (RejectTaskResponse);
+  // Payment Runs
   rpc CreatePaymentRun(CreatePaymentRunRequest) returns (CreatePaymentRunResponse);
   rpc ProcessPaymentRun(ProcessPaymentRunRequest) returns (ProcessPaymentRunResponse);
   rpc ListPaymentRuns(ListPaymentRunsRequest) returns (ListPaymentRunsResponse);
-  rpc CreateRecurringJournal(CreateRecurringJournalRequest) returns (CreateRecurringJournalResponse);
-  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
-  rpc CreateSuspenseEntry(CreateSuspenseEntryRequest) returns (CreateSuspenseEntryResponse);
-  rpc CorrectEntry(CorrectEntryRequest) returns (CorrectEntryResponse);
-  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
-  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
-  rpc GetSourceDocument(SourceDocumentRequest) returns (SourceDocumentResponse);
-  rpc GetCustomerStatement(CustomerStatementRequest) returns (CustomerStatementResponse);
-  rpc CreateEliminationRule(CreateEliminationRuleRequest) returns (CreateEliminationRuleResponse);
-  rpc RunEliminations(RunEliminationsRequest) returns (RunEliminationsResponse);
+  // Financial Statements
   rpc GetIncomeStatement(IncomeStatementRequest) returns (IncomeStatementResponse);
   rpc GetBalanceSheet(BalanceSheetRequest) returns (BalanceSheetResponse);
+  rpc GetCashFlowStatement(CashFlowStatementRequest) returns (CashFlowStatementResponse);
+  // Legal Entities
   rpc CreateLegalEntity(CreateLegalEntityRequest) returns (CreateLegalEntityResponse);
   rpc GetLegalEntity(GetLegalEntityRequest) returns (GetLegalEntityResponse);
   rpc ListLegalEntities(ListLegalEntitiesRequest) returns (ListLegalEntitiesResponse);
   rpc SetPrimaryLegalEntity(SetPrimaryLegalEntityRequest) returns (SetPrimaryLegalEntityResponse);
-  rpc GetCashFlowStatement(CashFlowStatementRequest) returns (CashFlowStatementResponse);
+  // Recurring & Reversing
+  rpc CreateRecurringJournal(CreateRecurringJournalRequest) returns (CreateRecurringJournalResponse);
+  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
+  // Suspense & Corrections
+  rpc CreateSuspenseEntry(CreateSuspenseEntryRequest) returns (CreateSuspenseEntryResponse);
+  rpc CorrectEntry(CorrectEntryRequest) returns (CorrectEntryResponse);
+  // Budgeting
+  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
+  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
+  // Drill‑down
+  rpc GetSourceDocument(SourceDocumentRequest) returns (SourceDocumentResponse);
+  // Customer Statements
+  rpc GetCustomerStatement(CustomerStatementRequest) returns (CustomerStatementResponse);
+  // Inter‑company Eliminations
+  rpc CreateEliminationRule(CreateEliminationRuleRequest) returns (CreateEliminationRuleResponse);
+  rpc RunEliminations(RunEliminationsRequest) returns (RunEliminationsResponse);
 }
 
+// -----------------------------------------------------------------
+// All messages (each defined exactly once)
+// -----------------------------------------------------------------
 
-// Messages (keep existing, just ensure all are present)
-message Account { string id = 1; string tenant_id = 2; string account_code = 3; string account_name = 4; string account_type = 5; string normal_balance = 6; string parent_account_id = 7; bool is_control_account = 8; bool is_closing_account = 9; bool is_active = 10; }
-message CreateAccountRequest { string account_code = 1; string account_name = 2; string account_type = 3; string normal_balance = 4; string parent_account_id = 5; bool is_control_account = 6; bool is_closing_account = 7; }
+// ---------- Chart of Accounts ----------
+message Account {
+  string id = 1;
+  string tenant_id = 2;
+  string account_code = 3;
+  string account_name = 4;
+  string account_type = 5;
+  string normal_balance = 6;
+  string parent_account_id = 7;
+  bool is_control_account = 8;
+  bool is_closing_account = 9;
+  bool is_active = 10;
+}
+message CreateAccountRequest {
+  string account_code = 1;
+  string account_name = 2;
+  string account_type = 3;
+  string normal_balance = 4;
+  string parent_account_id = 5;
+  bool is_control_account = 6;
+  bool is_closing_account = 7;
+}
 message CreateAccountResponse { Account account = 1; }
 message ListAccountsRequest {}
 message ListAccountsResponse { repeated Account accounts = 1; }
 
-message JournalEntryLine { string account_id = 1; string debit_amount = 2; string credit_amount = 3; string currency_code = 4; string exchange_rate = 5; string description = 6; }
-message CreateJournalEntryRequest { string entry_date = 1; string reference = 2; string description = 3; string source_type = 4; repeated JournalEntryLine lines = 5; }
-message CreateJournalEntryResponse { string entry_id = 1; string entry_number = 2; }
+// ---------- Journal Entries ----------
+message JournalEntryLine {
+  string account_id = 1;
+  string debit_amount = 2;
+  string credit_amount = 3;
+  string currency_code = 4;
+  string exchange_rate = 5;
+  string description = 6;
+}
+message CreateJournalEntryRequest {
+  string entry_date = 1;
+  string reference = 2;
+  string description = 3;
+  string source_type = 4;
+  repeated JournalEntryLine lines = 5;
+}
+message CreateJournalEntryResponse {
+  string entry_id = 1;
+  string entry_number = 2;
+}
 message PostJournalEntryRequest { string entry_id = 1; }
 message PostJournalEntryResponse { string status = 1; }
 message GetJournalEntryRequest { string entry_id = 1; }
-message GetJournalEntryResponse { string id = 1; string tenant_id = 2; int64 entry_number = 3; string entry_date = 4; string reference = 5; string description = 6; string source_type = 7; string status = 8; repeated JournalEntryLine lines = 9; }
+message GetJournalEntryResponse {
+  string id = 1;
+  string tenant_id = 2;
+  int64 entry_number = 3;
+  string entry_date = 4;
+  string reference = 5;
+  string description = 6;
+  string source_type = 7;
+  string status = 8;
+  repeated JournalEntryLine lines = 9;
+}
 
+// ---------- Suppliers ----------
 message Supplier { string id = 1; string tenant_id = 2; string supplier_code = 3; string supplier_name = 4; string currency_code = 5; string status = 6; }
 message SupplierInvoiceLine { string account_id = 1; string description = 2; string quantity = 3; string unit_price = 4; string tax_rate = 5; }
 message CreateSupplierRequest { string supplier_code = 1; string supplier_name = 2; string currency_code = 3; }
 message CreateSupplierResponse { Supplier supplier = 1; }
-message CreateSupplierInvoiceRequest { string supplier_id = 1; string invoice_number = 2; string invoice_date = 3; string due_date = 4; string total_amount = 5; string tax_amount = 6; string currency_code = 7; repeated SupplierInvoiceLine lines = 8; }
+message CreateSupplierInvoiceRequest {
+  string supplier_id = 1; string invoice_number = 2; string invoice_date = 3; string due_date = 4;
+  string total_amount = 5; string tax_amount = 6; string currency_code = 7; repeated SupplierInvoiceLine lines = 8;
+}
 message CreateSupplierInvoiceResponse { string invoice_id = 1; }
 message PostSupplierInvoiceRequest { string invoice_id = 1; }
 message PostSupplierInvoiceResponse { string journal_entry_id = 1; }
 
+// ---------- Customers ----------
 message Customer { string id = 1; string tenant_id = 2; string customer_code = 3; string customer_name = 4; string currency_code = 5; string status = 6; }
 message CustomerInvoiceLine { string account_id = 1; string description = 2; string quantity = 3; string unit_price = 4; string tax_rate = 5; }
 message CreateCustomerRequest { string customer_code = 1; string customer_name = 2; string currency_code = 3; }
 message CreateCustomerResponse { Customer customer = 1; }
-message CreateCustomerInvoiceRequest { string customer_id = 1; string invoice_number = 2; string invoice_date = 3; string due_date = 4; string total_amount = 5; string tax_amount = 6; string currency_code = 7; repeated CustomerInvoiceLine lines = 8; }
+message CreateCustomerInvoiceRequest {
+  string customer_id = 1; string invoice_number = 2; string invoice_date = 3; string due_date = 4;
+  string total_amount = 5; string tax_amount = 6; string currency_code = 7; repeated CustomerInvoiceLine lines = 8;
+}
 message CreateCustomerInvoiceResponse { string invoice_id = 1; }
 message PostCustomerInvoiceRequest { string invoice_id = 1; }
 message PostCustomerInvoiceResponse { string journal_entry_id = 1; }
 
+// ---------- Receipts ----------
 message CreateReceiptRequest { string customer_id = 1; string receipt_date = 2; string amount = 3; string payment_method = 4; string reference = 5; }
 message CreateReceiptResponse { string receipt_id = 1; }
 message ReceiptAllocation { string invoice_id = 1; string amount_applied = 2; string discount_taken = 3; string write_off_amount = 4; }
 message PostReceiptRequest { string receipt_id = 1; repeated ReceiptAllocation allocations = 2; }
 message PostReceiptResponse { string journal_entry_id = 1; }
 
+// ---------- Fiscal Periods ----------
 message FiscalYear { string id = 1; string tenant_id = 2; int32 year = 3; string start_date = 4; string end_date = 5; string status = 6; }
 message FiscalPeriod { string id = 1; string fiscal_year_id = 2; int32 period_number = 3; string start_date = 4; string end_date = 5; bool is_open = 6; }
 message CreateFiscalYearRequest { int32 year = 1; string start_date = 2; string end_date = 3; }
@@ -118,17 +205,30 @@ message ClosePeriodResponse {}
 message OpenPeriodRequest { string period_id = 1; }
 message OpenPeriodResponse {}
 
+// ---------- Trial Balance ----------
 message TrialBalanceRequest { string fiscal_year_id = 1; int32 period_number = 2; }
-message TrialBalanceLine { string account_id = 1; string account_code = 2; string account_name = 3; string opening_debit = 4; string opening_credit = 5; string period_debit = 6; string period_credit = 7; string closing_debit = 8; string closing_credit = 9; }
+message TrialBalanceLine {
+  string account_id = 1; string account_code = 2; string account_name = 3;
+  string opening_debit = 4; string opening_credit = 5; string period_debit = 6; string period_credit = 7;
+  string closing_debit = 8; string closing_credit = 9;
+}
 message TrialBalanceResponse { repeated TrialBalanceLine lines = 1; string total_debit = 2; string total_credit = 3; }
 
+// ---------- Aged Reports ----------
 message AgedReceivablesRequest { string as_of_date = 1; repeated int32 bucket_days = 2; }
-message AgedReceivablesLine { string customer_id = 1; string customer_code = 2; string customer_name = 3; string total_outstanding = 4; string bucket_1_amount = 5; string bucket_2_amount = 6; string bucket_3_amount = 7; string bucket_4_amount = 8; }
+message AgedReceivablesLine {
+  string customer_id = 1; string customer_code = 2; string customer_name = 3; string total_outstanding = 4;
+  string bucket_1_amount = 5; string bucket_2_amount = 6; string bucket_3_amount = 7; string bucket_4_amount = 8;
+}
 message AgedReceivablesResponse { repeated AgedReceivablesLine lines = 1; string total_outstanding = 2; }
 message AgedPayablesRequest { string as_of_date = 1; repeated int32 bucket_days = 2; }
-message AgedPayablesLine { string supplier_id = 1; string supplier_code = 2; string supplier_name = 3; string total_outstanding = 4; string bucket_1_amount = 5; string bucket_2_amount = 6; string bucket_3_amount = 7; string bucket_4_amount = 8; }
+message AgedPayablesLine {
+  string supplier_id = 1; string supplier_code = 2; string supplier_name = 3; string total_outstanding = 4;
+  string bucket_1_amount = 5; string bucket_2_amount = 6; string bucket_3_amount = 7; string bucket_4_amount = 8;
+}
 message AgedPayablesResponse { repeated AgedPayablesLine lines = 1; string total_outstanding = 2; }
 
+// ---------- Tax Engine ----------
 message TaxCode { string id = 1; string tenant_id = 2; string tax_code = 3; string description = 4; string tax_rate = 5; string tax_account_id = 6; bool is_recoverable = 7; }
 message CreateTaxCodeRequest { string tax_code = 1; string description = 2; string tax_rate = 3; string tax_account_id = 4; bool is_recoverable = 5; }
 message CreateTaxCodeResponse { TaxCode tax_code = 1; }
@@ -138,9 +238,17 @@ message TaxTransaction { string id = 1; string tax_code_id = 2; string transacti
 message GetTaxTransactionsRequest { string start_date = 1; string end_date = 2; }
 message GetTaxTransactionsResponse { repeated TaxTransaction transactions = 1; string total_base_amount = 2; string total_tax_amount = 3; }
 
-message FixedAsset { string id = 1; string tenant_id = 2; string asset_code = 3; string asset_name = 4; string purchase_date = 5; string purchase_cost = 6; string salvage_value = 7; int32 useful_life_months = 8; string depreciation_method = 9; string current_book_value = 10; string accumulated_depreciation = 11; string status = 12; }
+// ---------- Fixed Assets ----------
+message FixedAsset {
+  string id = 1; string tenant_id = 2; string asset_code = 3; string asset_name = 4; string purchase_date = 5;
+  string purchase_cost = 6; string salvage_value = 7; int32 useful_life_months = 8; string depreciation_method = 9;
+  string current_book_value = 10; string accumulated_depreciation = 11; string status = 12;
+}
 message DepreciationScheduleLine { string id = 1; string asset_id = 2; int32 period_year = 3; int32 period_month = 4; string depreciation_amount = 5; bool posted = 6; }
-message CreateFixedAssetRequest { string asset_code = 1; string asset_name = 2; string purchase_date = 3; string purchase_cost = 4; string salvage_value = 5; int32 useful_life_months = 6; string depreciation_method = 7; }
+message CreateFixedAssetRequest {
+  string asset_code = 1; string asset_name = 2; string purchase_date = 3; string purchase_cost = 4;
+  string salvage_value = 5; int32 useful_life_months = 6; string depreciation_method = 7;
+}
 message CreateFixedAssetResponse { FixedAsset asset = 1; }
 message ListFixedAssetsRequest {}
 message ListFixedAssetsResponse { repeated FixedAsset assets = 1; }
@@ -149,6 +257,7 @@ message RunDepreciationResponse { int32 assets_processed = 1; string journal_ent
 message GetDepreciationScheduleRequest { string asset_id = 1; }
 message GetDepreciationScheduleResponse { repeated DepreciationScheduleLine schedule = 1; }
 
+// ---------- Bank Reconciliation ----------
 message BankAccount { string id = 1; string tenant_id = 2; string account_name = 3; string bank_name = 4; string currency_code = 5; string gl_account_id = 6; string opening_balance = 7; string current_balance = 8; }
 message BankTransaction { string id = 1; string statement_id = 2; string transaction_date = 3; string description = 4; string amount = 5; string type = 6; string reference = 7; bool reconciled = 8; string matched_entry_id = 9; }
 message StatementLine { string transaction_date = 1; string description = 2; string amount = 3; string type = 4; string reference = 5; }
@@ -165,542 +274,96 @@ message ManualMatchResponse {}
 message GetUnreconciledRequest { string bank_account_id = 1; }
 message GetUnreconciledResponse { repeated BankTransaction unmatched_statement = 1; repeated string unmatched_gl_entries = 2; }
 
+// ---------- Audit Trail ----------
 message AuditLogEntry { string id = 1; string tenant_id = 2; string entity_type = 3; string entity_id = 4; string action = 5; string changed_by = 6; string change_summary = 7; string old_value = 8; string new_value = 9; string occurred_at = 10; }
 message GetAuditTrailRequest { string entity_type = 1; string entity_id = 2; }
 message GetAuditTrailResponse { repeated AuditLogEntry entries = 1; }
 
+// ---------- Multi‑Currency ----------
 message ExchangeRate { string id = 1; string tenant_id = 2; string from_currency = 3; string to_currency = 4; string rate = 5; string rate_date = 6; string rate_type = 7; }
 message CreateExchangeRateRequest { string from_currency = 1; string to_currency = 2; string rate = 3; string rate_date = 4; string rate_type = 5; }
 message CreateExchangeRateResponse { ExchangeRate exchange_rate = 1; }
 message RunRevaluationRequest { string period_end_date = 1; }
 message RunRevaluationResponse { string journal_entry_id = 1; }
 
-// Workflow Engine
-message WorkflowDefinition {
-  string id = 1;
-  string name = 2;
-  string entity_type = 3;
-  string stages = 4;      // JSON string
-  string transitions = 5; // JSON string
-}
-
-message CreateWorkflowRequest {
-  string name = 1;
-  string entity_type = 2;
-  string stages = 3;
-  string transitions = 4;
-}
-
+// ---------- Workflow ----------
+message WorkflowDefinition { string id = 1; string name = 2; string entity_type = 3; string stages = 4; string transitions = 5; }
+message CreateWorkflowRequest { string name = 1; string entity_type = 2; string stages = 3; string transitions = 4; }
 message CreateWorkflowResponse { WorkflowDefinition workflow = 1; }
-
-message StartWorkflowRequest {
-  string definition_id = 1;
-  string entity_id = 2;
-}
-
+message StartWorkflowRequest { string definition_id = 1; string entity_id = 2; }
 message StartWorkflowResponse { string instance_id = 1; }
-
-message ApproveTaskRequest {
-  string task_id = 1;
-}
-
+message ApproveTaskRequest { string task_id = 1; }
 message ApproveTaskResponse {}
-
-message RejectTaskRequest {
-  string task_id = 1;
-  string reason = 2;
-}
-
+message RejectTaskRequest { string task_id = 1; string reason = 2; }
 message RejectTaskResponse {}
 
-// Payment Runs
-message PaymentBatch {
-  string id = 1;
-  string tenant_id = 2;
-  int64 batch_number = 3;
-  string payment_date = 4;
-  string payment_method = 5;
-  string bank_account_id = 6;
-  string total_amount = 7;
-  string status = 8;
-  string journal_entry_id = 9;
-}
-
-message PaymentBatchLine {
-  string invoice_id = 1;
-  string amount_paid = 2;
-}
-
-message CreatePaymentRunRequest {
-  string payment_date = 1;
-  string payment_method = 2;
-  string bank_account_id = 3;
-  repeated PaymentBatchLine invoices = 4;
-}
-
+// ---------- Payment Runs ----------
+message PaymentBatch { string id = 1; string tenant_id = 2; int64 batch_number = 3; string payment_date = 4; string payment_method = 5; string bank_account_id = 6; string total_amount = 7; string status = 8; string journal_entry_id = 9; }
+message PaymentBatchLine { string invoice_id = 1; string amount_paid = 2; }
+message CreatePaymentRunRequest { string payment_date = 1; string payment_method = 2; string bank_account_id = 3; repeated PaymentBatchLine invoices = 4; }
 message CreatePaymentRunResponse { PaymentBatch batch = 1; }
-
-message ProcessPaymentRunRequest {
-  string batch_id = 1;
-}
-
+message ProcessPaymentRunRequest { string batch_id = 1; }
 message ProcessPaymentRunResponse { string journal_entry_id = 1; }
-
 message ListPaymentRunsRequest {}
 message ListPaymentRunsResponse { repeated PaymentBatch batches = 1; }
 
-// Financial Statements
-message IncomeStatementRequest {
-  string fiscal_year_id = 1;
-  int32 period_number = 2;
-}
-
-message IncomeStatementLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  string amount = 4;          // credit for revenue, debit for expense
-}
-
-message IncomeStatementResponse {
-  repeated IncomeStatementLine revenue_lines = 1;
-  string total_revenue = 2;
-  repeated IncomeStatementLine expense_lines = 3;
-  string total_expenses = 4;
-  string net_income = 5;
-}
-
-message BalanceSheetRequest {
-  string fiscal_year_id = 1;
-  int32 period_number = 2;
-}
-
-message BalanceSheetLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  string amount = 4;
-}
-
+// ---------- Financial Statements ----------
+message IncomeStatementRequest { string fiscal_year_id = 1; int32 period_number = 2; }
+message IncomeStatementLine { string account_id = 1; string account_code = 2; string account_name = 3; string amount = 4; }
+message IncomeStatementResponse { repeated IncomeStatementLine revenue_lines = 1; string total_revenue = 2; repeated IncomeStatementLine expense_lines = 3; string total_expenses = 4; string net_income = 5; }
+message BalanceSheetRequest { string fiscal_year_id = 1; int32 period_number = 2; }
+message BalanceSheetLine { string account_id = 1; string account_code = 2; string account_name = 3; string amount = 4; }
 message BalanceSheetResponse {
-  repeated BalanceSheetLine asset_lines = 1;
-  string total_assets = 2;
-  repeated BalanceSheetLine liability_lines = 3;
-  string total_liabilities = 4;
-  repeated BalanceSheetLine equity_lines = 5;
-  string total_equity = 6;
-  string total_liabilities_and_equity = 7;
+  repeated BalanceSheetLine asset_lines = 1; string total_assets = 2; repeated BalanceSheetLine liability_lines = 3;
+  string total_liabilities = 4; repeated BalanceSheetLine equity_lines = 5; string total_equity = 6; string total_liabilities_and_equity = 7;
 }
+message CashFlowLine { string category = 1; string description = 2; string amount = 3; }
+message CashFlowStatementRequest { string fiscal_year_id = 1; int32 period_number = 2; }
+message CashFlowStatementResponse { repeated CashFlowLine lines = 1; string net_cash_flow = 2; }
 
-// Legal Entities
-message LegalEntity {
-  string id = 1;
-  string tenant_id = 2;
-  string entity_code = 3;
-  string entity_name = 4;
-  string country = 5;
-  string tax_id = 6;
-  string functional_currency = 7;
-  bool is_primary = 8;
-}
-
-message CreateLegalEntityRequest {
-  string entity_code = 1;
-  string entity_name = 2;
-  string country = 3;
-  string tax_id = 4;
-  string functional_currency = 5;
-  bool is_primary = 6;
-}
-
+// ---------- Legal Entities ----------
+message LegalEntity { string id = 1; string tenant_id = 2; string entity_code = 3; string entity_name = 4; string country = 5; string tax_id = 6; string functional_currency = 7; bool is_primary = 8; }
+message CreateLegalEntityRequest { string entity_code = 1; string entity_name = 2; string country = 3; string tax_id = 4; string functional_currency = 5; bool is_primary = 6; }
 message CreateLegalEntityResponse { LegalEntity legal_entity = 1; }
-
 message GetLegalEntityRequest { string entity_id = 1; }
 message GetLegalEntityResponse { LegalEntity legal_entity = 1; }
-
 message ListLegalEntitiesRequest {}
 message ListLegalEntitiesResponse { repeated LegalEntity legal_entities = 1; }
-
 message SetPrimaryLegalEntityRequest { string entity_id = 1; }
 message SetPrimaryLegalEntityResponse {}
 
-// Cash Flow Statement
-message CashFlowLine {
-  string category = 1;          // Operating, Investing, Financing
-  string description = 2;
-  string amount = 3;            // positive = inflow, negative = outflow
-}
+// ---------- Recurring & Reversing ----------
+message CreateRecurringJournalRequest { string entry_date = 1; string reference = 2; string description = 3; string source_type = 4; repeated JournalEntryLine lines = 5; string frequency = 6; string end_date = 7; }
+message CreateRecurringJournalResponse { string entry_id = 1; string entry_number = 2; }
+message ReverseJournalEntryRequest { string entry_id = 1; string reversal_date = 2; }
+message ReverseJournalEntryResponse { string reversal_entry_id = 1; }
 
-message CashFlowStatementRequest {
-  string fiscal_year_id = 1;
-  int32 period_number = 2;
-}
+// ---------- Suspense & Corrections ----------
+message CreateSuspenseEntryRequest { string entry_date = 1; string description = 2; repeated JournalEntryLine lines = 3; }
+message CreateSuspenseEntryResponse { string suspense_entry_id = 1; }
+message CorrectEntryRequest { string original_entry_id = 1; string correction_date = 2; repeated JournalEntryLine correction_lines = 3; }
+message CorrectEntryResponse { string correction_entry_id = 1; }
 
-message CashFlowStatementResponse {
-  repeated CashFlowLine lines = 1;
-  string net_cash_flow = 2;
-}
-
-message CreateRecurringJournalRequest {
-  string entry_date = 1;
-  string reference = 2;
-  string description = 3;
-  string source_type = 4;
-  repeated JournalEntryLine lines = 5;
-  string frequency = 6;
-  string end_date = 7;
-}
-
-message CreateRecurringJournalResponse {
-  string entry_id = 1;
-  string entry_number = 2;
-}
-
-message ReverseJournalEntryRequest {
-  string entry_id = 1;
-  string reversal_date = 2;
-}
-
-message ReverseJournalEntryResponse {
-  string reversal_entry_id = 1;
-}
-
-message CreateSuspenseEntryRequest {
-  string entry_date = 1;
-  string description = 2;
-  repeated JournalEntryLine lines = 3;
-}
-
-message CreateSuspenseEntryResponse {
-  string suspense_entry_id = 1;
-}
-
-message CorrectEntryRequest {
-  string original_entry_id = 1;
-  string correction_date = 2;
-  repeated JournalEntryLine correction_lines = 3;
-}
-
-message CorrectEntryResponse {
-  string correction_entry_id = 1;
-}
-
-message BudgetLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  repeated string period_amounts = 4;  // 12 elements
-}
-
-message CreateBudgetRequest {
-  string name = 1;
-  int32 fiscal_year = 2;
-  string budget_type = 3;
-  repeated BudgetLine lines = 4;
-}
-
+// ---------- Budgeting ----------
+message BudgetLine { string account_id = 1; string account_code = 2; string account_name = 3; repeated string period_amounts = 4; }
+message CreateBudgetRequest { string name = 1; int32 fiscal_year = 2; string budget_type = 3; repeated BudgetLine lines = 4; }
 message CreateBudgetResponse { string budget_id = 1; }
+message BudgetVsActualRequest { string budget_id = 1; int32 period_number = 2; }
+message BudgetVsActualLine { string account_id = 1; string account_code = 2; string account_name = 3; string budget_amount = 4; string actual_amount = 5; string variance = 6; }
+message BudgetVsActualResponse { repeated BudgetVsActualLine lines = 1; }
 
-message BudgetVsActualRequest {
-  string budget_id = 1;
-  int32 period_number = 2;
-}
+// ---------- Drill‑down ----------
+message SourceDocumentRequest { string journal_entry_id = 1; }
+message SourceDocumentResponse { string document_type = 1; string document_id = 2; string reference = 3; string description = 4; string amount = 5; string date = 6; repeated JournalEntryLine lines = 7; }
 
-message BudgetVsActualLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  string budget_amount = 4;
-  string actual_amount = 5;
-  string variance = 6;
-}
+// ---------- Customer Statements ----------
+message CustomerStatementRequest { string customer_id = 1; string as_of_date = 2; }
+message CustomerStatementLine { string date = 1; string document_type = 2; string reference = 3; string debit = 4; string credit = 5; string balance = 6; }
+message CustomerStatementResponse { string customer_name = 1; repeated CustomerStatementLine lines = 2; string total_outstanding = 3; }
 
-message BudgetVsActualResponse {
-  repeated BudgetVsActualLine lines = 1;
-}
-
-message BudgetLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  repeated string period_amounts = 4;  // 12 elements
-}
-
-message CreateBudgetRequest {
-  string name = 1;
-  int32 fiscal_year = 2;
-  string budget_type = 3;
-  repeated BudgetLine lines = 4;
-}
-
-message CreateBudgetResponse { string budget_id = 1; }
-
-message BudgetVsActualRequest {
-  string budget_id = 1;
-  int32 period_number = 2;
-}
-
-message BudgetVsActualLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  string budget_amount = 4;
-  string actual_amount = 5;
-  string variance = 6;
-}
-
-message BudgetVsActualResponse {
-  repeated BudgetVsActualLine lines = 1;
-}
-
-message SourceDocumentRequest {
-  string journal_entry_id = 1;
-}
-
-message SourceDocumentResponse {
-  string document_type = 1;
-  string document_id = 2;
-  string reference = 3;
-  string description = 4;
-  string amount = 5;
-  string date = 6;
-  repeated JournalEntryLine lines = 7;
-}
-
-message CustomerStatementRequest {
-  string customer_id = 1;
-  string as_of_date = 2;
-}
-
-message CustomerStatementLine {
-  string date = 1;
-  string document_type = 2;
-  string reference = 3;
-  string debit = 4;
-  string credit = 5;
-  string balance = 6;
-}
-
-message CustomerStatementResponse {
-  string customer_name = 1;
-  repeated CustomerStatementLine lines = 2;
-  string total_outstanding = 3;
-}
-
-message EliminationRule {
-  string id = 1;
-  string intercompany_account_id = 2;
-  string counterparty_legal_entity = 3;
-  string elimination_account_id = 4;
-}
-
-message CreateEliminationRuleRequest {
-  string intercompany_account_id = 1;
-  string counterparty_legal_entity = 2;
-  string elimination_account_id = 3;
-}
-
+// ---------- Inter‑company Eliminations ----------
+message EliminationRule { string id = 1; string intercompany_account_id = 2; string counterparty_legal_entity = 3; string elimination_account_id = 4; }
+message CreateEliminationRuleRequest { string intercompany_account_id = 1; string counterparty_legal_entity = 2; string elimination_account_id = 3; }
 message CreateEliminationRuleResponse { EliminationRule rule = 1; }
-
-message RunEliminationsRequest {
-  string fiscal_year_id = 1;
-  int32 period_number = 2;
-}
-
-message RunEliminationsResponse {
-  string journal_entry_id = 1;
-}
-
-message CreateRecurringJournalRequest {
-  string entry_date = 1;
-  string reference = 2;
-  string description = 3;
-  string source_type = 4;
-  repeated JournalEntryLine lines = 5;
-  string frequency = 6;
-  string end_date = 7;
-}
-
-message CreateRecurringJournalResponse {
-  string entry_id = 1;
-  string entry_number = 2;
-}
-
-message ReverseJournalEntryRequest {
-  string entry_id = 1;
-  string reversal_date = 2;
-}
-
-message ReverseJournalEntryResponse {
-  string reversal_entry_id = 1;
-}
-
-message CreateSuspenseEntryRequest {
-  string entry_date = 1;
-  string description = 2;
-  repeated JournalEntryLine lines = 3;
-}
-
-message CreateSuspenseEntryResponse {
-  string suspense_entry_id = 1;
-}
-
-message CorrectEntryRequest {
-  string original_entry_id = 1;
-  string correction_date = 2;
-  repeated JournalEntryLine correction_lines = 3;
-}
-
-message CorrectEntryResponse {
-  string correction_entry_id = 1;
-}
-
-message BudgetLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  repeated string period_amounts = 4;  // 12 elements
-}
-
-message CreateBudgetRequest {
-  string name = 1;
-  int32 fiscal_year = 2;
-  string budget_type = 3;
-  repeated BudgetLine lines = 4;
-}
-
-message CreateBudgetResponse { string budget_id = 1; }
-
-message BudgetVsActualRequest {
-  string budget_id = 1;
-  int32 period_number = 2;
-}
-
-message BudgetVsActualLine {
-  string account_id = 1;
-  string account_code = 2;
-  string account_name = 3;
-  string budget_amount = 4;
-  string actual_amount = 5;
-  string variance = 6;
-}
-
-message BudgetVsActualResponse {
-  repeated BudgetVsActualLine lines = 1;
-}
-
-message SourceDocumentRequest {
-  string journal_entry_id = 1;
-}
-
-message SourceDocumentResponse {
-  string document_type = 1;
-  string document_id = 2;
-  string reference = 3;
-  string description = 4;
-  string amount = 5;
-  string date = 6;
-  repeated JournalEntryLine lines = 7;
-}
-
-message CustomerStatementRequest {
-  string customer_id = 1;
-  string as_of_date = 2;
-}
-
-message CustomerStatementLine {
-  string date = 1;
-  string document_type = 2;
-  string reference = 3;
-  string debit = 4;
-  string credit = 5;
-  string balance = 6;
-}
-
-message CustomerStatementResponse {
-  string customer_name = 1;
-  repeated CustomerStatementLine lines = 2;
-  string total_outstanding = 3;
-}
-
-message EliminationRule {
-  string id = 1;
-  string intercompany_account_id = 2;
-  string counterparty_legal_entity = 3;
-  string elimination_account_id = 4;
-}
-
-message CreateEliminationRuleRequest {
-  string intercompany_account_id = 1;
-  string counterparty_legal_entity = 2;
-  string elimination_account_id = 3;
-}
-
-message CreateEliminationRuleResponse { EliminationRule rule = 1; }
-
-message RunEliminationsRequest {
-  string fiscal_year_id = 1;
-  int32 period_number = 2;
-}
-
-message RunEliminationsResponse {
-  string journal_entry_id = 1;
-}
-
-message SourceDocumentRequest {
-  string journal_entry_id = 1;
-}
-
-message SourceDocumentResponse {
-  string document_type = 1;
-  string document_id = 2;
-  string reference = 3;
-  string description = 4;
-  string amount = 5;
-  string date = 6;
-  repeated JournalEntryLine lines = 7;
-}
-
-message CustomerStatementRequest {
-  string customer_id = 1;
-  string as_of_date = 2;
-}
-
-message CustomerStatementLine {
-  string date = 1;
-  string document_type = 2;
-  string reference = 3;
-  string debit = 4;
-  string credit = 5;
-  string balance = 6;
-}
-
-message CustomerStatementResponse {
-  string customer_name = 1;
-  repeated CustomerStatementLine lines = 2;
-  string total_outstanding = 3;
-}
-
-message EliminationRule {
-  string id = 1;
-  string intercompany_account_id = 2;
-  string counterparty_legal_entity = 3;
-  string elimination_account_id = 4;
-}
-
-message CreateEliminationRuleRequest {
-  string intercompany_account_id = 1;
-  string counterparty_legal_entity = 2;
-  string elimination_account_id = 3;
-}
-
-message CreateEliminationRuleResponse { EliminationRule rule = 1; }
-
-message RunEliminationsRequest {
-  string fiscal_year_id = 1;
-  int32 period_number = 2;
-}
-
-message RunEliminationsResponse {
-  string journal_entry_id = 1;
-}
+message RunEliminationsRequest { string fiscal_year_id = 1; int32 period_number = 2; }
+message RunEliminationsResponse { string journal_entry_id = 1; }
