@@ -19,20 +19,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	FinanceService_CreateFixedAsset_FullMethodName        = "/finance.v1.FinanceService/CreateFixedAsset"
-	FinanceService_ListFixedAssets_FullMethodName         = "/finance.v1.FinanceService/ListFixedAssets"
-	FinanceService_RunDepreciation_FullMethodName         = "/finance.v1.FinanceService/RunDepreciation"
-	FinanceService_GetDepreciationSchedule_FullMethodName = "/finance.v1.FinanceService/GetDepreciationSchedule"
-	FinanceService_CreateTaxCode_FullMethodName           = "/finance.v1.FinanceService/CreateTaxCode"
-	FinanceService_ListTaxCodes_FullMethodName            = "/finance.v1.FinanceService/ListTaxCodes"
-	FinanceService_GetTaxTransactions_FullMethodName      = "/finance.v1.FinanceService/GetTaxTransactions"
-	FinanceService_GetAgedReceivables_FullMethodName      = "/finance.v1.FinanceService/GetAgedReceivables"
-	FinanceService_GetAgedPayables_FullMethodName         = "/finance.v1.FinanceService/GetAgedPayables"
-	FinanceService_CreateFiscalYear_FullMethodName        = "/finance.v1.FinanceService/CreateFiscalYear"
-	FinanceService_CreateFiscalPeriod_FullMethodName      = "/finance.v1.FinanceService/CreateFiscalPeriod"
-	FinanceService_ClosePeriod_FullMethodName             = "/finance.v1.FinanceService/ClosePeriod"
-	FinanceService_OpenPeriod_FullMethodName              = "/finance.v1.FinanceService/OpenPeriod"
-	FinanceService_GetTrialBalance_FullMethodName         = "/finance.v1.FinanceService/GetTrialBalance"
 	FinanceService_CreateAccount_FullMethodName           = "/finance.v1.FinanceService/CreateAccount"
 	FinanceService_ListAccounts_FullMethodName            = "/finance.v1.FinanceService/ListAccounts"
 	FinanceService_CreateJournalEntry_FullMethodName      = "/finance.v1.FinanceService/CreateJournalEntry"
@@ -46,31 +32,32 @@ const (
 	FinanceService_PostCustomerInvoice_FullMethodName     = "/finance.v1.FinanceService/PostCustomerInvoice"
 	FinanceService_CreateReceipt_FullMethodName           = "/finance.v1.FinanceService/CreateReceipt"
 	FinanceService_PostReceipt_FullMethodName             = "/finance.v1.FinanceService/PostReceipt"
+	FinanceService_CreateFiscalYear_FullMethodName        = "/finance.v1.FinanceService/CreateFiscalYear"
+	FinanceService_CreateFiscalPeriod_FullMethodName      = "/finance.v1.FinanceService/CreateFiscalPeriod"
+	FinanceService_ClosePeriod_FullMethodName             = "/finance.v1.FinanceService/ClosePeriod"
+	FinanceService_OpenPeriod_FullMethodName              = "/finance.v1.FinanceService/OpenPeriod"
+	FinanceService_GetTrialBalance_FullMethodName         = "/finance.v1.FinanceService/GetTrialBalance"
+	FinanceService_GetAgedReceivables_FullMethodName      = "/finance.v1.FinanceService/GetAgedReceivables"
+	FinanceService_GetAgedPayables_FullMethodName         = "/finance.v1.FinanceService/GetAgedPayables"
+	FinanceService_CreateTaxCode_FullMethodName           = "/finance.v1.FinanceService/CreateTaxCode"
+	FinanceService_ListTaxCodes_FullMethodName            = "/finance.v1.FinanceService/ListTaxCodes"
+	FinanceService_GetTaxTransactions_FullMethodName      = "/finance.v1.FinanceService/GetTaxTransactions"
+	FinanceService_CreateFixedAsset_FullMethodName        = "/finance.v1.FinanceService/CreateFixedAsset"
+	FinanceService_ListFixedAssets_FullMethodName         = "/finance.v1.FinanceService/ListFixedAssets"
+	FinanceService_RunDepreciation_FullMethodName         = "/finance.v1.FinanceService/RunDepreciation"
+	FinanceService_GetDepreciationSchedule_FullMethodName = "/finance.v1.FinanceService/GetDepreciationSchedule"
+	FinanceService_CreateBankAccount_FullMethodName       = "/finance.v1.FinanceService/CreateBankAccount"
+	FinanceService_ListBankAccounts_FullMethodName        = "/finance.v1.FinanceService/ListBankAccounts"
+	FinanceService_ImportBankStatement_FullMethodName     = "/finance.v1.FinanceService/ImportBankStatement"
+	FinanceService_AutoMatch_FullMethodName               = "/finance.v1.FinanceService/AutoMatch"
+	FinanceService_ManualMatch_FullMethodName             = "/finance.v1.FinanceService/ManualMatch"
+	FinanceService_GetUnreconciled_FullMethodName         = "/finance.v1.FinanceService/GetUnreconciled"
 )
 
 // FinanceServiceClient is the client API for FinanceService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
-	// Fixed Assets
-	CreateFixedAsset(ctx context.Context, in *CreateFixedAssetRequest, opts ...grpc.CallOption) (*CreateFixedAssetResponse, error)
-	ListFixedAssets(ctx context.Context, in *ListFixedAssetsRequest, opts ...grpc.CallOption) (*ListFixedAssetsResponse, error)
-	RunDepreciation(ctx context.Context, in *RunDepreciationRequest, opts ...grpc.CallOption) (*RunDepreciationResponse, error)
-	GetDepreciationSchedule(ctx context.Context, in *GetDepreciationScheduleRequest, opts ...grpc.CallOption) (*GetDepreciationScheduleResponse, error)
-	// Tax Engine
-	CreateTaxCode(ctx context.Context, in *CreateTaxCodeRequest, opts ...grpc.CallOption) (*CreateTaxCodeResponse, error)
-	ListTaxCodes(ctx context.Context, in *ListTaxCodesRequest, opts ...grpc.CallOption) (*ListTaxCodesResponse, error)
-	GetTaxTransactions(ctx context.Context, in *GetTaxTransactionsRequest, opts ...grpc.CallOption) (*GetTaxTransactionsResponse, error)
-	// Aged Reports
-	GetAgedReceivables(ctx context.Context, in *AgedReceivablesRequest, opts ...grpc.CallOption) (*AgedReceivablesResponse, error)
-	GetAgedPayables(ctx context.Context, in *AgedPayablesRequest, opts ...grpc.CallOption) (*AgedPayablesResponse, error)
-	// Fiscal Period Management
-	CreateFiscalYear(ctx context.Context, in *CreateFiscalYearRequest, opts ...grpc.CallOption) (*CreateFiscalYearResponse, error)
-	CreateFiscalPeriod(ctx context.Context, in *CreateFiscalPeriodRequest, opts ...grpc.CallOption) (*CreateFiscalPeriodResponse, error)
-	ClosePeriod(ctx context.Context, in *ClosePeriodRequest, opts ...grpc.CallOption) (*ClosePeriodResponse, error)
-	OpenPeriod(ctx context.Context, in *OpenPeriodRequest, opts ...grpc.CallOption) (*OpenPeriodResponse, error)
-	// Trial Balance
-	GetTrialBalance(ctx context.Context, in *TrialBalanceRequest, opts ...grpc.CallOption) (*TrialBalanceResponse, error)
 	// Chart of Accounts
 	CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error)
 	ListAccounts(ctx context.Context, in *ListAccountsRequest, opts ...grpc.CallOption) (*ListAccountsResponse, error)
@@ -91,6 +78,32 @@ type FinanceServiceClient interface {
 	// Receipts
 	CreateReceipt(ctx context.Context, in *CreateReceiptRequest, opts ...grpc.CallOption) (*CreateReceiptResponse, error)
 	PostReceipt(ctx context.Context, in *PostReceiptRequest, opts ...grpc.CallOption) (*PostReceiptResponse, error)
+	// Fiscal Period Management
+	CreateFiscalYear(ctx context.Context, in *CreateFiscalYearRequest, opts ...grpc.CallOption) (*CreateFiscalYearResponse, error)
+	CreateFiscalPeriod(ctx context.Context, in *CreateFiscalPeriodRequest, opts ...grpc.CallOption) (*CreateFiscalPeriodResponse, error)
+	ClosePeriod(ctx context.Context, in *ClosePeriodRequest, opts ...grpc.CallOption) (*ClosePeriodResponse, error)
+	OpenPeriod(ctx context.Context, in *OpenPeriodRequest, opts ...grpc.CallOption) (*OpenPeriodResponse, error)
+	// Trial Balance
+	GetTrialBalance(ctx context.Context, in *TrialBalanceRequest, opts ...grpc.CallOption) (*TrialBalanceResponse, error)
+	// Aged Reports
+	GetAgedReceivables(ctx context.Context, in *AgedReceivablesRequest, opts ...grpc.CallOption) (*AgedReceivablesResponse, error)
+	GetAgedPayables(ctx context.Context, in *AgedPayablesRequest, opts ...grpc.CallOption) (*AgedPayablesResponse, error)
+	// Tax Engine
+	CreateTaxCode(ctx context.Context, in *CreateTaxCodeRequest, opts ...grpc.CallOption) (*CreateTaxCodeResponse, error)
+	ListTaxCodes(ctx context.Context, in *ListTaxCodesRequest, opts ...grpc.CallOption) (*ListTaxCodesResponse, error)
+	GetTaxTransactions(ctx context.Context, in *GetTaxTransactionsRequest, opts ...grpc.CallOption) (*GetTaxTransactionsResponse, error)
+	// Fixed Assets
+	CreateFixedAsset(ctx context.Context, in *CreateFixedAssetRequest, opts ...grpc.CallOption) (*CreateFixedAssetResponse, error)
+	ListFixedAssets(ctx context.Context, in *ListFixedAssetsRequest, opts ...grpc.CallOption) (*ListFixedAssetsResponse, error)
+	RunDepreciation(ctx context.Context, in *RunDepreciationRequest, opts ...grpc.CallOption) (*RunDepreciationResponse, error)
+	GetDepreciationSchedule(ctx context.Context, in *GetDepreciationScheduleRequest, opts ...grpc.CallOption) (*GetDepreciationScheduleResponse, error)
+	// Bank Reconciliation
+	CreateBankAccount(ctx context.Context, in *CreateBankAccountRequest, opts ...grpc.CallOption) (*CreateBankAccountResponse, error)
+	ListBankAccounts(ctx context.Context, in *ListBankAccountsRequest, opts ...grpc.CallOption) (*ListBankAccountsResponse, error)
+	ImportBankStatement(ctx context.Context, in *ImportBankStatementRequest, opts ...grpc.CallOption) (*ImportBankStatementResponse, error)
+	AutoMatch(ctx context.Context, in *AutoMatchRequest, opts ...grpc.CallOption) (*AutoMatchResponse, error)
+	ManualMatch(ctx context.Context, in *ManualMatchRequest, opts ...grpc.CallOption) (*ManualMatchResponse, error)
+	GetUnreconciled(ctx context.Context, in *GetUnreconciledRequest, opts ...grpc.CallOption) (*GetUnreconciledResponse, error)
 }
 
 type financeServiceClient struct {
@@ -99,146 +112,6 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
-}
-
-func (c *financeServiceClient) CreateFixedAsset(ctx context.Context, in *CreateFixedAssetRequest, opts ...grpc.CallOption) (*CreateFixedAssetResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateFixedAssetResponse)
-	err := c.cc.Invoke(ctx, FinanceService_CreateFixedAsset_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) ListFixedAssets(ctx context.Context, in *ListFixedAssetsRequest, opts ...grpc.CallOption) (*ListFixedAssetsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListFixedAssetsResponse)
-	err := c.cc.Invoke(ctx, FinanceService_ListFixedAssets_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) RunDepreciation(ctx context.Context, in *RunDepreciationRequest, opts ...grpc.CallOption) (*RunDepreciationResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RunDepreciationResponse)
-	err := c.cc.Invoke(ctx, FinanceService_RunDepreciation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) GetDepreciationSchedule(ctx context.Context, in *GetDepreciationScheduleRequest, opts ...grpc.CallOption) (*GetDepreciationScheduleResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetDepreciationScheduleResponse)
-	err := c.cc.Invoke(ctx, FinanceService_GetDepreciationSchedule_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) CreateTaxCode(ctx context.Context, in *CreateTaxCodeRequest, opts ...grpc.CallOption) (*CreateTaxCodeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateTaxCodeResponse)
-	err := c.cc.Invoke(ctx, FinanceService_CreateTaxCode_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) ListTaxCodes(ctx context.Context, in *ListTaxCodesRequest, opts ...grpc.CallOption) (*ListTaxCodesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListTaxCodesResponse)
-	err := c.cc.Invoke(ctx, FinanceService_ListTaxCodes_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) GetTaxTransactions(ctx context.Context, in *GetTaxTransactionsRequest, opts ...grpc.CallOption) (*GetTaxTransactionsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetTaxTransactionsResponse)
-	err := c.cc.Invoke(ctx, FinanceService_GetTaxTransactions_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) GetAgedReceivables(ctx context.Context, in *AgedReceivablesRequest, opts ...grpc.CallOption) (*AgedReceivablesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AgedReceivablesResponse)
-	err := c.cc.Invoke(ctx, FinanceService_GetAgedReceivables_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) GetAgedPayables(ctx context.Context, in *AgedPayablesRequest, opts ...grpc.CallOption) (*AgedPayablesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AgedPayablesResponse)
-	err := c.cc.Invoke(ctx, FinanceService_GetAgedPayables_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) CreateFiscalYear(ctx context.Context, in *CreateFiscalYearRequest, opts ...grpc.CallOption) (*CreateFiscalYearResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateFiscalYearResponse)
-	err := c.cc.Invoke(ctx, FinanceService_CreateFiscalYear_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) CreateFiscalPeriod(ctx context.Context, in *CreateFiscalPeriodRequest, opts ...grpc.CallOption) (*CreateFiscalPeriodResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateFiscalPeriodResponse)
-	err := c.cc.Invoke(ctx, FinanceService_CreateFiscalPeriod_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) ClosePeriod(ctx context.Context, in *ClosePeriodRequest, opts ...grpc.CallOption) (*ClosePeriodResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ClosePeriodResponse)
-	err := c.cc.Invoke(ctx, FinanceService_ClosePeriod_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) OpenPeriod(ctx context.Context, in *OpenPeriodRequest, opts ...grpc.CallOption) (*OpenPeriodResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(OpenPeriodResponse)
-	err := c.cc.Invoke(ctx, FinanceService_OpenPeriod_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *financeServiceClient) GetTrialBalance(ctx context.Context, in *TrialBalanceRequest, opts ...grpc.CallOption) (*TrialBalanceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(TrialBalanceResponse)
-	err := c.cc.Invoke(ctx, FinanceService_GetTrialBalance_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *financeServiceClient) CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error) {
@@ -371,29 +244,210 @@ func (c *financeServiceClient) PostReceipt(ctx context.Context, in *PostReceiptR
 	return out, nil
 }
 
+func (c *financeServiceClient) CreateFiscalYear(ctx context.Context, in *CreateFiscalYearRequest, opts ...grpc.CallOption) (*CreateFiscalYearResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateFiscalYearResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateFiscalYear_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateFiscalPeriod(ctx context.Context, in *CreateFiscalPeriodRequest, opts ...grpc.CallOption) (*CreateFiscalPeriodResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateFiscalPeriodResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateFiscalPeriod_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ClosePeriod(ctx context.Context, in *ClosePeriodRequest, opts ...grpc.CallOption) (*ClosePeriodResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClosePeriodResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ClosePeriod_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) OpenPeriod(ctx context.Context, in *OpenPeriodRequest, opts ...grpc.CallOption) (*OpenPeriodResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OpenPeriodResponse)
+	err := c.cc.Invoke(ctx, FinanceService_OpenPeriod_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetTrialBalance(ctx context.Context, in *TrialBalanceRequest, opts ...grpc.CallOption) (*TrialBalanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TrialBalanceResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetTrialBalance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetAgedReceivables(ctx context.Context, in *AgedReceivablesRequest, opts ...grpc.CallOption) (*AgedReceivablesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AgedReceivablesResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetAgedReceivables_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetAgedPayables(ctx context.Context, in *AgedPayablesRequest, opts ...grpc.CallOption) (*AgedPayablesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AgedPayablesResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetAgedPayables_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateTaxCode(ctx context.Context, in *CreateTaxCodeRequest, opts ...grpc.CallOption) (*CreateTaxCodeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateTaxCodeResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateTaxCode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ListTaxCodes(ctx context.Context, in *ListTaxCodesRequest, opts ...grpc.CallOption) (*ListTaxCodesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListTaxCodesResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ListTaxCodes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetTaxTransactions(ctx context.Context, in *GetTaxTransactionsRequest, opts ...grpc.CallOption) (*GetTaxTransactionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTaxTransactionsResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetTaxTransactions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateFixedAsset(ctx context.Context, in *CreateFixedAssetRequest, opts ...grpc.CallOption) (*CreateFixedAssetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateFixedAssetResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateFixedAsset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ListFixedAssets(ctx context.Context, in *ListFixedAssetsRequest, opts ...grpc.CallOption) (*ListFixedAssetsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListFixedAssetsResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ListFixedAssets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) RunDepreciation(ctx context.Context, in *RunDepreciationRequest, opts ...grpc.CallOption) (*RunDepreciationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RunDepreciationResponse)
+	err := c.cc.Invoke(ctx, FinanceService_RunDepreciation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetDepreciationSchedule(ctx context.Context, in *GetDepreciationScheduleRequest, opts ...grpc.CallOption) (*GetDepreciationScheduleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDepreciationScheduleResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetDepreciationSchedule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateBankAccount(ctx context.Context, in *CreateBankAccountRequest, opts ...grpc.CallOption) (*CreateBankAccountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateBankAccountResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateBankAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ListBankAccounts(ctx context.Context, in *ListBankAccountsRequest, opts ...grpc.CallOption) (*ListBankAccountsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListBankAccountsResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ListBankAccounts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ImportBankStatement(ctx context.Context, in *ImportBankStatementRequest, opts ...grpc.CallOption) (*ImportBankStatementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportBankStatementResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ImportBankStatement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) AutoMatch(ctx context.Context, in *AutoMatchRequest, opts ...grpc.CallOption) (*AutoMatchResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AutoMatchResponse)
+	err := c.cc.Invoke(ctx, FinanceService_AutoMatch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ManualMatch(ctx context.Context, in *ManualMatchRequest, opts ...grpc.CallOption) (*ManualMatchResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ManualMatchResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ManualMatch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetUnreconciled(ctx context.Context, in *GetUnreconciledRequest, opts ...grpc.CallOption) (*GetUnreconciledResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUnreconciledResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetUnreconciled_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // FinanceServiceServer is the server API for FinanceService service.
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
-	// Fixed Assets
-	CreateFixedAsset(context.Context, *CreateFixedAssetRequest) (*CreateFixedAssetResponse, error)
-	ListFixedAssets(context.Context, *ListFixedAssetsRequest) (*ListFixedAssetsResponse, error)
-	RunDepreciation(context.Context, *RunDepreciationRequest) (*RunDepreciationResponse, error)
-	GetDepreciationSchedule(context.Context, *GetDepreciationScheduleRequest) (*GetDepreciationScheduleResponse, error)
-	// Tax Engine
-	CreateTaxCode(context.Context, *CreateTaxCodeRequest) (*CreateTaxCodeResponse, error)
-	ListTaxCodes(context.Context, *ListTaxCodesRequest) (*ListTaxCodesResponse, error)
-	GetTaxTransactions(context.Context, *GetTaxTransactionsRequest) (*GetTaxTransactionsResponse, error)
-	// Aged Reports
-	GetAgedReceivables(context.Context, *AgedReceivablesRequest) (*AgedReceivablesResponse, error)
-	GetAgedPayables(context.Context, *AgedPayablesRequest) (*AgedPayablesResponse, error)
-	// Fiscal Period Management
-	CreateFiscalYear(context.Context, *CreateFiscalYearRequest) (*CreateFiscalYearResponse, error)
-	CreateFiscalPeriod(context.Context, *CreateFiscalPeriodRequest) (*CreateFiscalPeriodResponse, error)
-	ClosePeriod(context.Context, *ClosePeriodRequest) (*ClosePeriodResponse, error)
-	OpenPeriod(context.Context, *OpenPeriodRequest) (*OpenPeriodResponse, error)
-	// Trial Balance
-	GetTrialBalance(context.Context, *TrialBalanceRequest) (*TrialBalanceResponse, error)
 	// Chart of Accounts
 	CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error)
 	ListAccounts(context.Context, *ListAccountsRequest) (*ListAccountsResponse, error)
@@ -414,6 +468,32 @@ type FinanceServiceServer interface {
 	// Receipts
 	CreateReceipt(context.Context, *CreateReceiptRequest) (*CreateReceiptResponse, error)
 	PostReceipt(context.Context, *PostReceiptRequest) (*PostReceiptResponse, error)
+	// Fiscal Period Management
+	CreateFiscalYear(context.Context, *CreateFiscalYearRequest) (*CreateFiscalYearResponse, error)
+	CreateFiscalPeriod(context.Context, *CreateFiscalPeriodRequest) (*CreateFiscalPeriodResponse, error)
+	ClosePeriod(context.Context, *ClosePeriodRequest) (*ClosePeriodResponse, error)
+	OpenPeriod(context.Context, *OpenPeriodRequest) (*OpenPeriodResponse, error)
+	// Trial Balance
+	GetTrialBalance(context.Context, *TrialBalanceRequest) (*TrialBalanceResponse, error)
+	// Aged Reports
+	GetAgedReceivables(context.Context, *AgedReceivablesRequest) (*AgedReceivablesResponse, error)
+	GetAgedPayables(context.Context, *AgedPayablesRequest) (*AgedPayablesResponse, error)
+	// Tax Engine
+	CreateTaxCode(context.Context, *CreateTaxCodeRequest) (*CreateTaxCodeResponse, error)
+	ListTaxCodes(context.Context, *ListTaxCodesRequest) (*ListTaxCodesResponse, error)
+	GetTaxTransactions(context.Context, *GetTaxTransactionsRequest) (*GetTaxTransactionsResponse, error)
+	// Fixed Assets
+	CreateFixedAsset(context.Context, *CreateFixedAssetRequest) (*CreateFixedAssetResponse, error)
+	ListFixedAssets(context.Context, *ListFixedAssetsRequest) (*ListFixedAssetsResponse, error)
+	RunDepreciation(context.Context, *RunDepreciationRequest) (*RunDepreciationResponse, error)
+	GetDepreciationSchedule(context.Context, *GetDepreciationScheduleRequest) (*GetDepreciationScheduleResponse, error)
+	// Bank Reconciliation
+	CreateBankAccount(context.Context, *CreateBankAccountRequest) (*CreateBankAccountResponse, error)
+	ListBankAccounts(context.Context, *ListBankAccountsRequest) (*ListBankAccountsResponse, error)
+	ImportBankStatement(context.Context, *ImportBankStatementRequest) (*ImportBankStatementResponse, error)
+	AutoMatch(context.Context, *AutoMatchRequest) (*AutoMatchResponse, error)
+	ManualMatch(context.Context, *ManualMatchRequest) (*ManualMatchResponse, error)
+	GetUnreconciled(context.Context, *GetUnreconciledRequest) (*GetUnreconciledResponse, error)
 	mustEmbedUnimplementedFinanceServiceServer()
 }
 
@@ -424,48 +504,6 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
-func (UnimplementedFinanceServiceServer) CreateFixedAsset(context.Context, *CreateFixedAssetRequest) (*CreateFixedAssetResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateFixedAsset not implemented")
-}
-func (UnimplementedFinanceServiceServer) ListFixedAssets(context.Context, *ListFixedAssetsRequest) (*ListFixedAssetsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListFixedAssets not implemented")
-}
-func (UnimplementedFinanceServiceServer) RunDepreciation(context.Context, *RunDepreciationRequest) (*RunDepreciationResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RunDepreciation not implemented")
-}
-func (UnimplementedFinanceServiceServer) GetDepreciationSchedule(context.Context, *GetDepreciationScheduleRequest) (*GetDepreciationScheduleResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetDepreciationSchedule not implemented")
-}
-func (UnimplementedFinanceServiceServer) CreateTaxCode(context.Context, *CreateTaxCodeRequest) (*CreateTaxCodeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateTaxCode not implemented")
-}
-func (UnimplementedFinanceServiceServer) ListTaxCodes(context.Context, *ListTaxCodesRequest) (*ListTaxCodesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListTaxCodes not implemented")
-}
-func (UnimplementedFinanceServiceServer) GetTaxTransactions(context.Context, *GetTaxTransactionsRequest) (*GetTaxTransactionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetTaxTransactions not implemented")
-}
-func (UnimplementedFinanceServiceServer) GetAgedReceivables(context.Context, *AgedReceivablesRequest) (*AgedReceivablesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgedReceivables not implemented")
-}
-func (UnimplementedFinanceServiceServer) GetAgedPayables(context.Context, *AgedPayablesRequest) (*AgedPayablesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgedPayables not implemented")
-}
-func (UnimplementedFinanceServiceServer) CreateFiscalYear(context.Context, *CreateFiscalYearRequest) (*CreateFiscalYearResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateFiscalYear not implemented")
-}
-func (UnimplementedFinanceServiceServer) CreateFiscalPeriod(context.Context, *CreateFiscalPeriodRequest) (*CreateFiscalPeriodResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateFiscalPeriod not implemented")
-}
-func (UnimplementedFinanceServiceServer) ClosePeriod(context.Context, *ClosePeriodRequest) (*ClosePeriodResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ClosePeriod not implemented")
-}
-func (UnimplementedFinanceServiceServer) OpenPeriod(context.Context, *OpenPeriodRequest) (*OpenPeriodResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method OpenPeriod not implemented")
-}
-func (UnimplementedFinanceServiceServer) GetTrialBalance(context.Context, *TrialBalanceRequest) (*TrialBalanceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetTrialBalance not implemented")
-}
 func (UnimplementedFinanceServiceServer) CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateAccount not implemented")
 }
@@ -505,6 +543,66 @@ func (UnimplementedFinanceServiceServer) CreateReceipt(context.Context, *CreateR
 func (UnimplementedFinanceServiceServer) PostReceipt(context.Context, *PostReceiptRequest) (*PostReceiptResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PostReceipt not implemented")
 }
+func (UnimplementedFinanceServiceServer) CreateFiscalYear(context.Context, *CreateFiscalYearRequest) (*CreateFiscalYearResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateFiscalYear not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateFiscalPeriod(context.Context, *CreateFiscalPeriodRequest) (*CreateFiscalPeriodResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateFiscalPeriod not implemented")
+}
+func (UnimplementedFinanceServiceServer) ClosePeriod(context.Context, *ClosePeriodRequest) (*ClosePeriodResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClosePeriod not implemented")
+}
+func (UnimplementedFinanceServiceServer) OpenPeriod(context.Context, *OpenPeriodRequest) (*OpenPeriodResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OpenPeriod not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetTrialBalance(context.Context, *TrialBalanceRequest) (*TrialBalanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTrialBalance not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetAgedReceivables(context.Context, *AgedReceivablesRequest) (*AgedReceivablesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgedReceivables not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetAgedPayables(context.Context, *AgedPayablesRequest) (*AgedPayablesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgedPayables not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateTaxCode(context.Context, *CreateTaxCodeRequest) (*CreateTaxCodeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTaxCode not implemented")
+}
+func (UnimplementedFinanceServiceServer) ListTaxCodes(context.Context, *ListTaxCodesRequest) (*ListTaxCodesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTaxCodes not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetTaxTransactions(context.Context, *GetTaxTransactionsRequest) (*GetTaxTransactionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTaxTransactions not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateFixedAsset(context.Context, *CreateFixedAssetRequest) (*CreateFixedAssetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateFixedAsset not implemented")
+}
+func (UnimplementedFinanceServiceServer) ListFixedAssets(context.Context, *ListFixedAssetsRequest) (*ListFixedAssetsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListFixedAssets not implemented")
+}
+func (UnimplementedFinanceServiceServer) RunDepreciation(context.Context, *RunDepreciationRequest) (*RunDepreciationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RunDepreciation not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetDepreciationSchedule(context.Context, *GetDepreciationScheduleRequest) (*GetDepreciationScheduleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDepreciationSchedule not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateBankAccount(context.Context, *CreateBankAccountRequest) (*CreateBankAccountResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateBankAccount not implemented")
+}
+func (UnimplementedFinanceServiceServer) ListBankAccounts(context.Context, *ListBankAccountsRequest) (*ListBankAccountsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListBankAccounts not implemented")
+}
+func (UnimplementedFinanceServiceServer) ImportBankStatement(context.Context, *ImportBankStatementRequest) (*ImportBankStatementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportBankStatement not implemented")
+}
+func (UnimplementedFinanceServiceServer) AutoMatch(context.Context, *AutoMatchRequest) (*AutoMatchResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AutoMatch not implemented")
+}
+func (UnimplementedFinanceServiceServer) ManualMatch(context.Context, *ManualMatchRequest) (*ManualMatchResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ManualMatch not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetUnreconciled(context.Context, *GetUnreconciledRequest) (*GetUnreconciledResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUnreconciled not implemented")
+}
 func (UnimplementedFinanceServiceServer) mustEmbedUnimplementedFinanceServiceServer() {}
 func (UnimplementedFinanceServiceServer) testEmbeddedByValue()                        {}
 
@@ -524,258 +622,6 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
-}
-
-func _FinanceService_CreateFixedAsset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateFixedAssetRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).CreateFixedAsset(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_CreateFixedAsset_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).CreateFixedAsset(ctx, req.(*CreateFixedAssetRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_ListFixedAssets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListFixedAssetsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).ListFixedAssets(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_ListFixedAssets_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).ListFixedAssets(ctx, req.(*ListFixedAssetsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_RunDepreciation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RunDepreciationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).RunDepreciation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_RunDepreciation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).RunDepreciation(ctx, req.(*RunDepreciationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_GetDepreciationSchedule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetDepreciationScheduleRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).GetDepreciationSchedule(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_GetDepreciationSchedule_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).GetDepreciationSchedule(ctx, req.(*GetDepreciationScheduleRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_CreateTaxCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateTaxCodeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).CreateTaxCode(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_CreateTaxCode_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).CreateTaxCode(ctx, req.(*CreateTaxCodeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_ListTaxCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListTaxCodesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).ListTaxCodes(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_ListTaxCodes_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).ListTaxCodes(ctx, req.(*ListTaxCodesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_GetTaxTransactions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetTaxTransactionsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).GetTaxTransactions(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_GetTaxTransactions_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).GetTaxTransactions(ctx, req.(*GetTaxTransactionsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_GetAgedReceivables_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AgedReceivablesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).GetAgedReceivables(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_GetAgedReceivables_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).GetAgedReceivables(ctx, req.(*AgedReceivablesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_GetAgedPayables_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AgedPayablesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).GetAgedPayables(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_GetAgedPayables_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).GetAgedPayables(ctx, req.(*AgedPayablesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_CreateFiscalYear_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateFiscalYearRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).CreateFiscalYear(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_CreateFiscalYear_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).CreateFiscalYear(ctx, req.(*CreateFiscalYearRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_CreateFiscalPeriod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateFiscalPeriodRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).CreateFiscalPeriod(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_CreateFiscalPeriod_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).CreateFiscalPeriod(ctx, req.(*CreateFiscalPeriodRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_ClosePeriod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ClosePeriodRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).ClosePeriod(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_ClosePeriod_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).ClosePeriod(ctx, req.(*ClosePeriodRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_OpenPeriod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OpenPeriodRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).OpenPeriod(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_OpenPeriod_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).OpenPeriod(ctx, req.(*OpenPeriodRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FinanceService_GetTrialBalance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TrialBalanceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FinanceServiceServer).GetTrialBalance(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FinanceService_GetTrialBalance_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FinanceServiceServer).GetTrialBalance(ctx, req.(*TrialBalanceRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreateAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -1012,6 +858,366 @@ func _FinanceService_PostReceipt_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _FinanceService_CreateFiscalYear_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateFiscalYearRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateFiscalYear(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateFiscalYear_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateFiscalYear(ctx, req.(*CreateFiscalYearRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateFiscalPeriod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateFiscalPeriodRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateFiscalPeriod(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateFiscalPeriod_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateFiscalPeriod(ctx, req.(*CreateFiscalPeriodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ClosePeriod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClosePeriodRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ClosePeriod(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ClosePeriod_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ClosePeriod(ctx, req.(*ClosePeriodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_OpenPeriod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OpenPeriodRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).OpenPeriod(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_OpenPeriod_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).OpenPeriod(ctx, req.(*OpenPeriodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetTrialBalance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TrialBalanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetTrialBalance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetTrialBalance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetTrialBalance(ctx, req.(*TrialBalanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetAgedReceivables_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgedReceivablesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetAgedReceivables(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetAgedReceivables_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetAgedReceivables(ctx, req.(*AgedReceivablesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetAgedPayables_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgedPayablesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetAgedPayables(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetAgedPayables_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetAgedPayables(ctx, req.(*AgedPayablesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateTaxCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTaxCodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateTaxCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateTaxCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateTaxCode(ctx, req.(*CreateTaxCodeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ListTaxCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTaxCodesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ListTaxCodes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ListTaxCodes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ListTaxCodes(ctx, req.(*ListTaxCodesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetTaxTransactions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTaxTransactionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetTaxTransactions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetTaxTransactions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetTaxTransactions(ctx, req.(*GetTaxTransactionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateFixedAsset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateFixedAssetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateFixedAsset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateFixedAsset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateFixedAsset(ctx, req.(*CreateFixedAssetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ListFixedAssets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListFixedAssetsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ListFixedAssets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ListFixedAssets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ListFixedAssets(ctx, req.(*ListFixedAssetsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_RunDepreciation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RunDepreciationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).RunDepreciation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_RunDepreciation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).RunDepreciation(ctx, req.(*RunDepreciationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetDepreciationSchedule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDepreciationScheduleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetDepreciationSchedule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetDepreciationSchedule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetDepreciationSchedule(ctx, req.(*GetDepreciationScheduleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateBankAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateBankAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateBankAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateBankAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateBankAccount(ctx, req.(*CreateBankAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ListBankAccounts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListBankAccountsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ListBankAccounts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ListBankAccounts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ListBankAccounts(ctx, req.(*ListBankAccountsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ImportBankStatement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportBankStatementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ImportBankStatement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ImportBankStatement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ImportBankStatement(ctx, req.(*ImportBankStatementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_AutoMatch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AutoMatchRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).AutoMatch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_AutoMatch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).AutoMatch(ctx, req.(*AutoMatchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ManualMatch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ManualMatchRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ManualMatch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ManualMatch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ManualMatch(ctx, req.(*ManualMatchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetUnreconciled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUnreconciledRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetUnreconciled(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetUnreconciled_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetUnreconciled(ctx, req.(*GetUnreconciledRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // FinanceService_ServiceDesc is the grpc.ServiceDesc for FinanceService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1019,62 +1225,6 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "CreateFixedAsset",
-			Handler:    _FinanceService_CreateFixedAsset_Handler,
-		},
-		{
-			MethodName: "ListFixedAssets",
-			Handler:    _FinanceService_ListFixedAssets_Handler,
-		},
-		{
-			MethodName: "RunDepreciation",
-			Handler:    _FinanceService_RunDepreciation_Handler,
-		},
-		{
-			MethodName: "GetDepreciationSchedule",
-			Handler:    _FinanceService_GetDepreciationSchedule_Handler,
-		},
-		{
-			MethodName: "CreateTaxCode",
-			Handler:    _FinanceService_CreateTaxCode_Handler,
-		},
-		{
-			MethodName: "ListTaxCodes",
-			Handler:    _FinanceService_ListTaxCodes_Handler,
-		},
-		{
-			MethodName: "GetTaxTransactions",
-			Handler:    _FinanceService_GetTaxTransactions_Handler,
-		},
-		{
-			MethodName: "GetAgedReceivables",
-			Handler:    _FinanceService_GetAgedReceivables_Handler,
-		},
-		{
-			MethodName: "GetAgedPayables",
-			Handler:    _FinanceService_GetAgedPayables_Handler,
-		},
-		{
-			MethodName: "CreateFiscalYear",
-			Handler:    _FinanceService_CreateFiscalYear_Handler,
-		},
-		{
-			MethodName: "CreateFiscalPeriod",
-			Handler:    _FinanceService_CreateFiscalPeriod_Handler,
-		},
-		{
-			MethodName: "ClosePeriod",
-			Handler:    _FinanceService_ClosePeriod_Handler,
-		},
-		{
-			MethodName: "OpenPeriod",
-			Handler:    _FinanceService_OpenPeriod_Handler,
-		},
-		{
-			MethodName: "GetTrialBalance",
-			Handler:    _FinanceService_GetTrialBalance_Handler,
-		},
 		{
 			MethodName: "CreateAccount",
 			Handler:    _FinanceService_CreateAccount_Handler,
@@ -1126,6 +1276,86 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PostReceipt",
 			Handler:    _FinanceService_PostReceipt_Handler,
+		},
+		{
+			MethodName: "CreateFiscalYear",
+			Handler:    _FinanceService_CreateFiscalYear_Handler,
+		},
+		{
+			MethodName: "CreateFiscalPeriod",
+			Handler:    _FinanceService_CreateFiscalPeriod_Handler,
+		},
+		{
+			MethodName: "ClosePeriod",
+			Handler:    _FinanceService_ClosePeriod_Handler,
+		},
+		{
+			MethodName: "OpenPeriod",
+			Handler:    _FinanceService_OpenPeriod_Handler,
+		},
+		{
+			MethodName: "GetTrialBalance",
+			Handler:    _FinanceService_GetTrialBalance_Handler,
+		},
+		{
+			MethodName: "GetAgedReceivables",
+			Handler:    _FinanceService_GetAgedReceivables_Handler,
+		},
+		{
+			MethodName: "GetAgedPayables",
+			Handler:    _FinanceService_GetAgedPayables_Handler,
+		},
+		{
+			MethodName: "CreateTaxCode",
+			Handler:    _FinanceService_CreateTaxCode_Handler,
+		},
+		{
+			MethodName: "ListTaxCodes",
+			Handler:    _FinanceService_ListTaxCodes_Handler,
+		},
+		{
+			MethodName: "GetTaxTransactions",
+			Handler:    _FinanceService_GetTaxTransactions_Handler,
+		},
+		{
+			MethodName: "CreateFixedAsset",
+			Handler:    _FinanceService_CreateFixedAsset_Handler,
+		},
+		{
+			MethodName: "ListFixedAssets",
+			Handler:    _FinanceService_ListFixedAssets_Handler,
+		},
+		{
+			MethodName: "RunDepreciation",
+			Handler:    _FinanceService_RunDepreciation_Handler,
+		},
+		{
+			MethodName: "GetDepreciationSchedule",
+			Handler:    _FinanceService_GetDepreciationSchedule_Handler,
+		},
+		{
+			MethodName: "CreateBankAccount",
+			Handler:    _FinanceService_CreateBankAccount_Handler,
+		},
+		{
+			MethodName: "ListBankAccounts",
+			Handler:    _FinanceService_ListBankAccounts_Handler,
+		},
+		{
+			MethodName: "ImportBankStatement",
+			Handler:    _FinanceService_ImportBankStatement_Handler,
+		},
+		{
+			MethodName: "AutoMatch",
+			Handler:    _FinanceService_AutoMatch_Handler,
+		},
+		{
+			MethodName: "ManualMatch",
+			Handler:    _FinanceService_ManualMatch_Handler,
+		},
+		{
+			MethodName: "GetUnreconciled",
+			Handler:    _FinanceService_GetUnreconciled_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
