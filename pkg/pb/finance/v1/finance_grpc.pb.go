@@ -19,6 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GetIncomeStatement_FullMethodName      = "/finance.v1.FinanceService/GetIncomeStatement"
+	FinanceService_GetBalanceSheet_FullMethodName         = "/finance.v1.FinanceService/GetBalanceSheet"
 	FinanceService_CreateAccount_FullMethodName           = "/finance.v1.FinanceService/CreateAccount"
 	FinanceService_ListAccounts_FullMethodName            = "/finance.v1.FinanceService/ListAccounts"
 	FinanceService_CreateJournalEntry_FullMethodName      = "/finance.v1.FinanceService/CreateJournalEntry"
@@ -68,6 +70,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GetIncomeStatement(ctx context.Context, in *IncomeStatementRequest, opts ...grpc.CallOption) (*IncomeStatementResponse, error)
+	GetBalanceSheet(ctx context.Context, in *BalanceSheetRequest, opts ...grpc.CallOption) (*BalanceSheetResponse, error)
 	CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error)
 	ListAccounts(ctx context.Context, in *ListAccountsRequest, opts ...grpc.CallOption) (*ListAccountsResponse, error)
 	CreateJournalEntry(ctx context.Context, in *CreateJournalEntryRequest, opts ...grpc.CallOption) (*CreateJournalEntryResponse, error)
@@ -119,6 +123,26 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GetIncomeStatement(ctx context.Context, in *IncomeStatementRequest, opts ...grpc.CallOption) (*IncomeStatementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IncomeStatementResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetIncomeStatement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetBalanceSheet(ctx context.Context, in *BalanceSheetRequest, opts ...grpc.CallOption) (*BalanceSheetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BalanceSheetResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetBalanceSheet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error) {
@@ -555,6 +579,8 @@ func (c *financeServiceClient) ListPaymentRuns(ctx context.Context, in *ListPaym
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GetIncomeStatement(context.Context, *IncomeStatementRequest) (*IncomeStatementResponse, error)
+	GetBalanceSheet(context.Context, *BalanceSheetRequest) (*BalanceSheetResponse, error)
 	CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error)
 	ListAccounts(context.Context, *ListAccountsRequest) (*ListAccountsResponse, error)
 	CreateJournalEntry(context.Context, *CreateJournalEntryRequest) (*CreateJournalEntryResponse, error)
@@ -608,6 +634,12 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GetIncomeStatement(context.Context, *IncomeStatementRequest) (*IncomeStatementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetIncomeStatement not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetBalanceSheet(context.Context, *BalanceSheetRequest) (*BalanceSheetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetBalanceSheet not implemented")
+}
 func (UnimplementedFinanceServiceServer) CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateAccount not implemented")
 }
@@ -756,6 +788,42 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GetIncomeStatement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IncomeStatementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetIncomeStatement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetIncomeStatement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetIncomeStatement(ctx, req.(*IncomeStatementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetBalanceSheet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BalanceSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetBalanceSheet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetBalanceSheet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetBalanceSheet(ctx, req.(*BalanceSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreateAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -1539,6 +1607,14 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetIncomeStatement",
+			Handler:    _FinanceService_GetIncomeStatement_Handler,
+		},
+		{
+			MethodName: "GetBalanceSheet",
+			Handler:    _FinanceService_GetBalanceSheet_Handler,
+		},
 		{
 			MethodName: "CreateAccount",
 			Handler:    _FinanceService_CreateAccount_Handler,

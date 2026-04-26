@@ -5,6 +5,8 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GetIncomeStatement(IncomeStatementRequest) returns (IncomeStatementResponse);
+  rpc GetBalanceSheet(BalanceSheetRequest) returns (BalanceSheetResponse);
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
   rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
   rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse);
@@ -231,3 +233,46 @@ message ProcessPaymentRunResponse { string journal_entry_id = 1; }
 
 message ListPaymentRunsRequest {}
 message ListPaymentRunsResponse { repeated PaymentBatch batches = 1; }
+
+// Financial Statements
+message IncomeStatementRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message IncomeStatementLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  string amount = 4;          // credit for revenue, debit for expense
+}
+
+message IncomeStatementResponse {
+  repeated IncomeStatementLine revenue_lines = 1;
+  string total_revenue = 2;
+  repeated IncomeStatementLine expense_lines = 3;
+  string total_expenses = 4;
+  string net_income = 5;
+}
+
+message BalanceSheetRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message BalanceSheetLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  string amount = 4;
+}
+
+message BalanceSheetResponse {
+  repeated BalanceSheetLine asset_lines = 1;
+  string total_assets = 2;
+  repeated BalanceSheetLine liability_lines = 3;
+  string total_liabilities = 4;
+  repeated BalanceSheetLine equity_lines = 5;
+  string total_equity = 6;
+  string total_liabilities_and_equity = 7;
+}
