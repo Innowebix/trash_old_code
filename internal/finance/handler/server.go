@@ -144,15 +144,6 @@ func (s *FinanceServer) CreateJournalEntry(ctx context.Context, req *financev1.C
 		return nil, status.Error(codes.Internal, "failed to commit entry")
 	}
 
-	// Auto-start workflow if a definition exists for journal_entry
-	var wfDefID string
-	if err := s.DB.QueryRowContext(ctx, `SELECT id FROM workflow_definitions WHERE (tenant_id = $1 OR tenant_id IS NULL) AND entity_type = 'journal_entry' AND is_active = true LIMIT 1`, tenantID).Scan(&wfDefID); err == nil {
-		var wfInstID string
-		if err := s.DB.QueryRowContext(ctx, `INSERT INTO workflow_instances (definition_id, tenant_id, entity_type, entity_id, current_stage, state) VALUES ($1, $2, 'journal_entry', $3, 'Submitted', '{}') RETURNING id`, wfDefID, tenantID, entryID).Scan(&wfInstID); err == nil {
-			s.DB.ExecContext(ctx, `INSERT INTO workflow_tasks (instance_id, tenant_id, task_type, status) VALUES ($1, $2, 'approval', 'pending')`, wfInstID, tenantID)
-		}
-	}
-
 	return &financev1.CreateJournalEntryResponse{
 		EntryId:     entryID,
 		EntryNumber: fmt.Sprintf("%d", entryNumber),
@@ -180,6 +171,30 @@ func (s *FinanceServer) PostJournalEntry(ctx context.Context, req *financev1.Pos
 	}
 	if entryStatus != "Draft" {
 		return nil, status.Error(codes.FailedPrecondition, "entry is not in Draft status")
+	}
+
+	rows, err := tx.QueryContext(ctx,
+		`SELECT debit_amount::text, credit_amount::text, account_id FROM journal_entry_lines WHERE journal_entry_id = $1`, req.EntryId)
+	if err != nil {
+		return nil, status.Error(codes.Internal, "failed to fetch lines")
+	}
+	defer rows.Close()
+
+	totalDebit := new(big.Rat)
+	totalCredit := new(big.Rat)
+	for rows.Next() {
+		var dr, cr, acctID string
+		rows.Scan(&dr, &cr, &acctID)
+		d := new(big.Rat)
+		d.SetString(dr)
+		c := new(big.Rat)
+		c.SetString(cr)
+		totalDebit.Add(totalDebit, d)
+		totalCredit.Add(totalCredit, c)
+	}
+
+	if totalDebit.Cmp(totalCredit) != 0 {
+		return nil, status.Error(codes.InvalidArgument, "debits do not equal credits")
 	}
 
 	_, err = tx.ExecContext(ctx,
@@ -268,46 +283,70 @@ func (s *FinanceServer) CreateSupplier(ctx context.Context, req *financev1.Creat
 
 // ---------- Supplier Invoices ----------
 func (s *FinanceServer) CreateSupplierInvoice(ctx context.Context, req *financev1.CreateSupplierInvoiceRequest) (*financev1.CreateSupplierInvoiceResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
+    tenantID := auth.GetTenantID(ctx)
+    if tenantID == "" {
+        return nil, status.Error(codes.Unauthenticated, "tenant context missing")
+    }
 
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to begin transaction")
-	}
-	defer tx.Rollback()
+    tx, err := s.DB.BeginTx(ctx, nil)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to begin transaction")
+    }
+    defer tx.Rollback()
 
-	var invoiceID string
-	err = tx.QueryRowContext(ctx,
-		`INSERT INTO supplier_invoices (tenant_id, supplier_id, invoice_number, invoice_date, due_date, total_amount, tax_amount, currency_code)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		 RETURNING id`,
-		tenantID, req.SupplierId, req.InvoiceNumber, req.InvoiceDate, req.DueDate,
-		req.TotalAmount, req.TaxAmount, req.CurrencyCode,
-	).Scan(&invoiceID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to create invoice header")
-	}
+    // handle empty numeric strings → nil for PostgreSQL numeric fields
+    total := interface{}(nil)
+    taxAmt := interface{}(nil)
+    if req.TotalAmount != "" {
+        total = req.TotalAmount
+    }
+    if req.TaxAmount != "" {
+        taxAmt = req.TaxAmount
+    }
 
-	for _, line := range req.Lines {
-		_, err := tx.ExecContext(ctx,
-			`INSERT INTO supplier_invoice_lines (invoice_id, account_id, description, quantity, unit_price, tax_rate)
-			 VALUES ($1, $2, $3, $4, $5, $6)`,
-			invoiceID, line.AccountId, line.Description, line.Quantity, line.UnitPrice, line.TaxRate,
-		)
-		if err != nil {
-			return nil, status.Error(codes.Internal, "failed to create invoice line")
-		}
-	}
+    var invoiceID string
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO supplier_invoices (tenant_id, supplier_id, invoice_number, invoice_date, due_date, total_amount, tax_amount, currency_code)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING id`,
+        tenantID, req.SupplierId, req.InvoiceNumber, req.InvoiceDate, req.DueDate,
+        total, taxAmt, req.CurrencyCode,
+    ).Scan(&invoiceID)
+    if err != nil {
+        log.Printf("CreateSupplierInvoice header error: %v", err)
+    return nil, status.Error(codes.Internal, "failed to create invoice header")
+    }
 
-	if err := tx.Commit(); err != nil {
-		return nil, status.Error(codes.Internal, "failed to commit invoice")
-	}
+    for _, line := range req.Lines {
+        qty := interface{}(nil)
+        uprice := interface{}(nil)
+        trate := interface{}(nil)
+        if line.Quantity != "" {
+            qty = line.Quantity
+        }
+        if line.UnitPrice != "" {
+            uprice = line.UnitPrice
+        }
+        if line.TaxRate != "" {
+            trate = line.TaxRate
+        }
+        _, err := tx.ExecContext(ctx,
+            `INSERT INTO supplier_invoice_lines (invoice_id, account_id, description, quantity, unit_price, tax_rate)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            invoiceID, line.AccountId, line.Description, qty, uprice, trate,
+        )
+        if err != nil {
+            return nil, status.Error(codes.Internal, "failed to create invoice line")
+        }
+    }
 
-	return &financev1.CreateSupplierInvoiceResponse{InvoiceId: invoiceID}, nil
+    if err := tx.Commit(); err != nil {
+        return nil, status.Error(codes.Internal, "failed to commit invoice")
+    }
+
+    return &financev1.CreateSupplierInvoiceResponse{InvoiceId: invoiceID}, nil
 }
+
 
 func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.PostSupplierInvoiceRequest) (*financev1.PostSupplierInvoiceResponse, error) {
 	tenantID := auth.GetTenantID(ctx)
@@ -399,24 +438,57 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert expense debit lines")
 	}
 
-	// Handle recoverable input tax: debit Input Tax Recoverable asset (code 1110)
-	var inputTaxAccountID string
-	_ = tx.QueryRowContext(ctx,
-		`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
-		tenantID).Scan(&inputTaxAccountID)
-	if inputTaxAccountID != "" {
-		_, err = tx.ExecContext(ctx,
-			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-			 SELECT $1, $4,
-			        (sil.quantity * sil.unit_price * sil.tax_rate / 100),
-			        0,
-			        'Input tax on ' || sil.description
-			 FROM supplier_invoice_lines sil
-			 WHERE sil.invoice_id = $2 AND sil.tax_rate > 0
-			   AND EXISTS (SELECT 1 FROM tax_codes tc WHERE tc.tenant_id = $3 AND tc.tax_rate = sil.tax_rate AND tc.is_recoverable = true)`,
-			journalID, req.InvoiceId, tenantID, inputTaxAccountID)
-		if err != nil {
-			log.Printf("recoverable tax line insertion warning: %v", err)
+	// Tax determination (jurisdiction‑based) – simple Go‑computed version
+	taxInfo, _ := s.determineTax(ctx, tenantID)
+	if taxInfo != nil {
+		// fetch the total net amount from invoice lines
+		var netAmount string
+		err := tx.QueryRowContext(ctx,
+			`SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
+			 FROM supplier_invoice_lines
+			 WHERE invoice_id = $1`, req.InvoiceId).Scan(&netAmount)
+		if err == nil && netAmount != "" && netAmount != "0" {
+			netRat, _ := new(big.Rat).SetString(netAmount)
+			taxRateRat, _ := new(big.Rat).SetString(taxInfo.TaxRate)
+			taxAmount := new(big.Rat).Mul(netRat, taxRateRat)
+			taxAmount.Quo(taxAmount, big.NewRat(100, 1))
+			taxStr := ratToDecimalString(taxAmount)
+
+			if taxInfo.IsRecoverable {
+				var inputTaxAcctID string
+				_ = tx.QueryRowContext(ctx,
+					`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
+					tenantID).Scan(&inputTaxAcctID)
+				if inputTaxAcctID != "" {
+					_, _ = tx.ExecContext(ctx,
+						`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+						 VALUES ($1, $2, $3, 0, 'Input tax')`,
+						journalID, inputTaxAcctID, taxStr)
+				}
+			} else {
+				_, _ = tx.ExecContext(ctx,
+					`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+					 VALUES ($1, $2, $3, 0, 'Tax')`,
+					journalID, taxInfo.TaxAccountID, taxStr)
+			}
+		}
+	} else {
+		// Fallback: use tax_rate from invoice lines if provided
+		var inputTaxAccountID string
+		_ = tx.QueryRowContext(ctx,
+			`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
+			tenantID).Scan(&inputTaxAccountID)
+		if inputTaxAccountID != "" {
+			_, _ = tx.ExecContext(ctx,
+				`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+				 SELECT $1, $4,
+				        (sil.quantity * sil.unit_price * sil.tax_rate / 100),
+				        0,
+				        'Input tax on ' || sil.description
+				 FROM supplier_invoice_lines sil
+				 WHERE sil.invoice_id = $2 AND sil.tax_rate > 0
+				   AND EXISTS (SELECT 1 FROM tax_codes tc WHERE tc.tenant_id = $3 AND tc.tax_rate = sil.tax_rate AND tc.is_recoverable = true)`,
+				journalID, req.InvoiceId, tenantID, inputTaxAccountID)
 		}
 	}
 
@@ -481,42 +553,64 @@ func (s *FinanceServer) CreateCustomer(ctx context.Context, req *financev1.Creat
 
 // ---------- Customer Invoices ----------
 func (s *FinanceServer) CreateCustomerInvoice(ctx context.Context, req *financev1.CreateCustomerInvoiceRequest) (*financev1.CreateCustomerInvoiceResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to begin transaction")
-	}
-	defer tx.Rollback()
+    tenantID := auth.GetTenantID(ctx)
+    if tenantID == "" {
+        return nil, status.Error(codes.Unauthenticated, "tenant context missing")
+    }
+    tx, err := s.DB.BeginTx(ctx, nil)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to begin transaction")
+    }
+    defer tx.Rollback()
 
-	var invoiceID string
-	err = tx.QueryRowContext(ctx,
-		`INSERT INTO customer_invoices (tenant_id, customer_id, invoice_number, invoice_date, due_date, total_amount, tax_amount, currency_code)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		 RETURNING id`,
-		tenantID, req.CustomerId, req.InvoiceNumber, req.InvoiceDate, req.DueDate,
-		req.TotalAmount, req.TaxAmount, req.CurrencyCode,
-	).Scan(&invoiceID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to create invoice header")
-	}
-	for _, line := range req.Lines {
-		_, err := tx.ExecContext(ctx,
-			`INSERT INTO customer_invoice_lines (invoice_id, account_id, description, quantity, unit_price, tax_rate)
-			 VALUES ($1, $2, $3, $4, $5, $6)`,
-			invoiceID, line.AccountId, line.Description, line.Quantity, line.UnitPrice, line.TaxRate,
-		)
-		if err != nil {
-			return nil, status.Error(codes.Internal, "failed to create invoice line")
-		}
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, status.Error(codes.Internal, "failed to commit invoice")
-	}
-	return &financev1.CreateCustomerInvoiceResponse{InvoiceId: invoiceID}, nil
+    total := interface{}(nil)
+    taxAmt := interface{}(nil)
+    if req.TotalAmount != "" {
+        total = req.TotalAmount
+    }
+    if req.TaxAmount != "" {
+        taxAmt = req.TaxAmount
+    }
+
+    var invoiceID string
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO customer_invoices (tenant_id, customer_id, invoice_number, invoice_date, due_date, total_amount, tax_amount, currency_code)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING id`,
+        tenantID, req.CustomerId, req.InvoiceNumber, req.InvoiceDate, req.DueDate,
+        total, taxAmt, req.CurrencyCode,
+    ).Scan(&invoiceID)
+    if err != nil {
+        return nil, status.Error(codes.Internal, "failed to create invoice header")
+    }
+    for _, line := range req.Lines {
+        qty := interface{}(nil)
+        uprice := interface{}(nil)
+        trate := interface{}(nil)
+        if line.Quantity != "" {
+            qty = line.Quantity
+        }
+        if line.UnitPrice != "" {
+            uprice = line.UnitPrice
+        }
+        if line.TaxRate != "" {
+            trate = line.TaxRate
+        }
+        _, err := tx.ExecContext(ctx,
+            `INSERT INTO customer_invoice_lines (invoice_id, account_id, description, quantity, unit_price, tax_rate)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            invoiceID, line.AccountId, line.Description, qty, uprice, trate,
+        )
+        if err != nil {
+            return nil, status.Error(codes.Internal, "failed to create invoice line")
+        }
+    }
+    if err := tx.Commit(); err != nil {
+        return nil, status.Error(codes.Internal, "failed to commit invoice")
+    }
+    return &financev1.CreateCustomerInvoiceResponse{InvoiceId: invoiceID}, nil
 }
+
 
 func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.PostCustomerInvoiceRequest) (*financev1.PostCustomerInvoiceResponse, error) {
 	tenantID := auth.GetTenantID(ctx)
@@ -611,19 +705,30 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert revenue credit lines")
 	}
 
-	// Tax lines for customer invoice (output tax – credit Tax Payable)
-	_, err = tx.ExecContext(ctx,
-		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
-		 SELECT $1, 
-		        COALESCE((SELECT tc.tax_account_id FROM tax_codes tc WHERE tc.tenant_id = $3 AND tc.tax_rate = cil.tax_rate LIMIT 1), $4),
-		        0,
-		        (cil.quantity * cil.unit_price * cil.tax_rate / 100),
-		        'Output tax on ' || cil.description
-		 FROM customer_invoice_lines cil
-		 WHERE cil.invoice_id = $2 AND cil.tax_rate > 0`,
-		journalID, req.InvoiceId, tenantID, arAccountID)
-	if err != nil {
-		log.Printf("output tax line insertion warning: %v", err)
+	// Output tax determination
+	taxInfo, _ := s.determineTax(ctx, tenantID)
+	if taxInfo != nil {
+		// Credit Tax Payable account from the tax code (non‑recoverable for output tax)
+		_, _ = tx.ExecContext(ctx,
+			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+			 SELECT $1, $4,
+			        0,
+			        (cil.quantity * cil.unit_price * $5::numeric / 100),
+			        'Output tax on ' || cil.description
+			 FROM customer_invoice_lines cil
+			 WHERE cil.invoice_id = $2`,
+			journalID, req.InvoiceId, tenantID, taxInfo.TaxAccountID, taxInfo.TaxRate)
+	} else {
+		// Fallback: use tax_rate from invoice lines
+		_, _ = tx.ExecContext(ctx,
+			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+			 SELECT $1, (SELECT tc.tax_account_id FROM tax_codes tc WHERE tc.tenant_id = $3 AND tc.tax_rate = cil.tax_rate LIMIT 1),
+			        0,
+			        (cil.quantity * cil.unit_price * cil.tax_rate / 100),
+			        'Output tax on ' || cil.description
+			 FROM customer_invoice_lines cil
+			 WHERE cil.invoice_id = $2 AND cil.tax_rate > 0`,
+			journalID, req.InvoiceId, tenantID)
 	}
 
 	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
@@ -1101,91 +1206,5 @@ func (s *FinanceServer) GetAgedPayables(ctx context.Context, req *financev1.Aged
 	return &financev1.AgedPayablesResponse{
 		Lines:          lines,
 		TotalOutstanding: ratToDecimalString(total),
-	}, nil
-}
-
-// ---------- Tax Engine ----------
-func (s *FinanceServer) CreateTaxCode(ctx context.Context, req *financev1.CreateTaxCodeRequest) (*financev1.CreateTaxCodeResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
-	var t financev1.TaxCode
-	err := s.DB.QueryRowContext(ctx,
-		`INSERT INTO tax_codes (tenant_id, tax_code, description, tax_rate, tax_account_id, is_recoverable)
-		 VALUES ($1, $2, $3, $4, $5, $6)
-		 RETURNING id, tenant_id, tax_code, COALESCE(description, ''), tax_rate::text, tax_account_id, is_recoverable`,
-		tenantID, req.TaxCode, req.Description, req.TaxRate, req.TaxAccountId, req.IsRecoverable,
-	).Scan(&t.Id, &t.TenantId, &t.TaxCode, &t.Description, &t.TaxRate, &t.TaxAccountId, &t.IsRecoverable)
-	if err != nil {
-		if pgErr, ok := err.(*pq.Error); ok && pgErr.Code == "23505" {
-			return nil, status.Error(codes.AlreadyExists, "tax code already exists")
-		}
-		return nil, status.Error(codes.Internal, "failed to create tax code")
-	}
-	return &financev1.CreateTaxCodeResponse{TaxCode: &t}, nil
-}
-
-func (s *FinanceServer) ListTaxCodes(ctx context.Context, req *financev1.ListTaxCodesRequest) (*financev1.ListTaxCodesResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
-	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, tenant_id, tax_code, COALESCE(description, ''), tax_rate::text, tax_account_id, is_recoverable
-		 FROM tax_codes WHERE tenant_id = $1`, tenantID)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to list tax codes")
-	}
-	defer rows.Close()
-	var codes []*financev1.TaxCode
-	for rows.Next() {
-		var t financev1.TaxCode
-		rows.Scan(&t.Id, &t.TenantId, &t.TaxCode, &t.Description, &t.TaxRate, &t.TaxAccountId, &t.IsRecoverable)
-		codes = append(codes, &t)
-	}
-	return &financev1.ListTaxCodesResponse{TaxCodes: codes}, nil
-}
-
-func (s *FinanceServer) GetTaxTransactions(ctx context.Context, req *financev1.GetTaxTransactionsRequest) (*financev1.GetTaxTransactionsResponse, error) {
-	tenantID := auth.GetTenantID(ctx)
-	if tenantID == "" {
-		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
-	}
-	query := `SELECT id, tax_code_id, transaction_type, base_amount::text, tax_amount::text, source_document_id::text, posted_at::text
-		 FROM tax_transactions WHERE tenant_id = $1`
-	args := []interface{}{tenantID}
-	if req.StartDate != "" {
-		query += " AND posted_at >= $2"
-		args = append(args, req.StartDate)
-	}
-	if req.EndDate != "" {
-		query += " AND posted_at <= $" + strconv.Itoa(len(args)+1)
-		args = append(args, req.EndDate)
-	}
-	rows, err := s.DB.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to query tax transactions")
-	}
-	defer rows.Close()
-	var txs []*financev1.TaxTransaction
-	totalBase := new(big.Rat)
-	totalTax := new(big.Rat)
-	for rows.Next() {
-		var t financev1.TaxTransaction
-		var baseAmt, taxAmt string
-		rows.Scan(&t.Id, &t.TaxCodeId, &t.TransactionType, &baseAmt, &taxAmt, &t.SourceDocumentId, &t.PostedAt)
-		t.BaseAmount = baseAmt
-		t.TaxAmount = taxAmt
-		b, _ := new(big.Rat).SetString(baseAmt)
-		tx, _ := new(big.Rat).SetString(taxAmt)
-		totalBase.Add(totalBase, b)
-		totalTax.Add(totalTax, tx)
-		txs = append(txs, &t)
-	}
-	return &financev1.GetTaxTransactionsResponse{
-		Transactions:   txs,
-		TotalBaseAmount: ratToDecimalString(totalBase),
-		TotalTaxAmount:  ratToDecimalString(totalTax),
 	}, nil
 }

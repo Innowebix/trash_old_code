@@ -1,0 +1,93 @@
+.
+├── Makefile
+├── api
+│   ├── finance
+│   │   └── v1
+│   │       └── finance.proto
+│   ├── iam
+│   │   └── v1
+│   │       └── iam.proto
+│   └── platform
+│       └── v1
+│           └── platform.proto
+├── bin
+│   ├── finance
+│   ├── iam
+│   └── platform
+├── cmd
+│   ├── finance
+│   │   └── main.go
+│   ├── iam
+│   │   └── main.go
+│   └── platform
+│       ├── main.go
+│       └── platform
+├── go.mod
+├── go.sum
+├── internal
+│   ├── finance
+│   │   └── handler
+│   │       ├── audit.go
+│   │       ├── bank_reconciliation.go
+│   │       ├── financial_statements.go
+│   │       ├── fixed_assets.go
+│   │       ├── legal_entities.go
+│   │       ├── multi_currency.go
+│   │       ├── payment_runs.go
+│   │       ├── server.go
+│   │       ├── server.go.save
+│   │       ├── tax_determination.go
+│   │       └── workflow.go
+│   ├── iam
+│   │   └── handler
+│   │       └── server.go
+│   └── platform
+│       ├── db
+│       └── handler
+│           └── server.go
+├── migrations
+│   ├── finance
+│   │   ├── 001_initial_schema.up.sql
+│   │   ├── 002_ap_schema.up.sql
+│   │   ├── 003_ar_schema.up.sql
+│   │   ├── 004_tax_schema.up.sql
+│   │   ├── 005_fixed_assets.up.sql
+│   │   ├── 006_bank_reconciliation.up.sql
+│   │   ├── 007_audit_log.up.sql
+│   │   ├── 008_multi_currency.up.sql
+│   │   ├── 009_workflow_engine.up.sql
+│   │   ├── 010_payment_runs.up.sql
+│   │   └── 011_legal_entities.up.sql
+│   ├── global_registry
+│   │   └── 001_initial_schema.up.sql
+│   └── iam
+│       └── 001_initial_schema.up.sql
+├── pkg
+│   ├── auth
+│   │   ├── context.go
+│   │   └── interceptor.go
+│   ├── config
+│   │   ├── config.go
+│   │   ├── finance_config.go
+│   │   └── iam_config.go
+│   ├── pb
+│   │   ├── finance
+│   │   │   └── v1
+│   │   │       ├── finance.pb.go
+│   │   │       └── finance_grpc.pb.go
+│   │   ├── iam
+│   │   │   └── v1
+│   │   │       ├── iam.pb.go
+│   │   │       └── iam_grpc.pb.go
+│   │   └── platform
+│   │       └── v1
+│   │           ├── platform.pb.go
+│   │           └── platform_grpc.pb.go
+│   └── telemetry
+│       ├── database.go
+│       ├── interceptor.go
+│       └── telemetry.go
+├── structure.txt
+└── tools.go
+
+36 directories, 55 files
