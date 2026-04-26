@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package iam.v1;
+
+option go_package = "github.com/innowebix/pkg/pb/iam/v1;iamv1";
+
+service AuthService {
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+}
+
+service UserService {
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  rpc AssignRole(AssignRoleRequest) returns (AssignRoleResponse);
+  rpc RevokeRole(RevokeRoleRequest) returns (RevokeRoleResponse);
+}
+
+message User {
+  string id = 1;
+  string tenant_id = 2;
+  string username = 3;
+  string email = 4;
+  string status = 5;
+}
+
+message Role {
+  string id = 1;
+  string tenant_id = 2;
+  string name = 3;
+  string parent_role_id = 4;
+  bool is_system = 5;
+}
+
+message Permission {
+  string id = 1;
+  string tenant_id = 2;
+  string resource = 3;
+  string action = 4;
+}
+
+// ----------- Auth -----------
+message LoginRequest {
+  string tenant_id = 1;
+  string username = 2;
+  string password = 3;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 expires_in = 3;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenResponse {
+  string access_token = 1;
+  int64 expires_in = 2;
+}
+
+message LogoutRequest {
+  string access_token = 1;
+}
+
+message LogoutResponse {}
+
+// ----------- Users -----------
+message CreateUserRequest {
+  string tenant_id = 1;
+  string username = 2;
+  string email = 3;
+  string password = 4;
+}
+
+message CreateUserResponse {
+  User user = 1;
+}
+
+message GetUserRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+message ListUsersRequest {
+  string tenant_id = 1;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+}
+
+message UpdateUserRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string status = 5;
+}
+
+message UpdateUserResponse {
+  User user = 1;
+}
+
+message DeleteUserRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+}
+
+message DeleteUserResponse {}
+
+message AssignRoleRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string role_id = 3;
+}
+
+message AssignRoleResponse {}
+
+message RevokeRoleRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string role_id = 3;
+}
+
+message RevokeRoleResponse {}

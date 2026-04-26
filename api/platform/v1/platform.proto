@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package platform.v1;
+
+option go_package = "github.com/innowebix/pkg/pb/platform/v1;platformv1";
+
+service PlatformService {
+  rpc AssignDedicatedCell(AssignDedicatedCellRequest) returns (AssignDedicatedCellResponse);
+  rpc CreateTenant(CreateTenantRequest) returns (CreateTenantResponse);
+  rpc GetTenant(GetTenantRequest) returns (GetTenantResponse);
+  rpc ListTenants(ListTenantsRequest) returns (ListTenantsResponse);
+}
+
+message Tenant {
+  string id = 1;
+  string tenant_key = 2;
+  string display_name = 3;
+  string tier = 4;
+  int32 employee_count = 5;
+  string status = 6;
+  string cell_id = 7;
+}
+
+message CreateTenantRequest {
+  string tenant_key = 1;
+  string display_name = 2;
+  string tier = 3;
+  int32 employee_count = 4;
+  string cell_id = 5;     // optional; if empty, system auto‑assigns
+}
+
+message CreateTenantResponse {
+  Tenant tenant = 1;
+}
+
+message GetTenantRequest {
+  string id = 1;            // tenant UUID
+  string tenant_key = 2;    // alternative lookup
+}
+
+message GetTenantResponse {
+  Tenant tenant = 1;
+}
+
+message ListTenantsRequest {
+  string tier = 1;
+  string status = 2;
+}
+
+message ListTenantsResponse {
+  repeated Tenant tenants = 1;
+}
+
+message AssignDedicatedCellRequest {
+  string tenant_id = 1;
+  string cell_id = 2;      // must be a cell with cell_type = 'dedicated_cluster'
+}
+
+message AssignDedicatedCellResponse {
+  Tenant tenant = 1;
+}
