@@ -5,35 +5,6 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
-  rpc CreateEliminationRule(CreateEliminationRuleRequest) returns (CreateEliminationRuleResponse);
-  rpc RunEliminations(RunEliminationsRequest) returns (RunEliminationsResponse);
-  rpc GetCustomerStatement(CustomerStatementRequest) returns (CustomerStatementResponse);
-  rpc GetSourceDocument(SourceDocumentRequest) returns (SourceDocumentResponse);
-  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
-  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
-  rpc CreateSuspenseEntry(CreateSuspenseEntryRequest) returns (CreateSuspenseEntryResponse);
-  rpc CorrectEntry(CorrectEntryRequest) returns (CorrectEntryResponse);
-  rpc CreateRecurringJournal(CreateRecurringJournalRequest) returns (CreateRecurringJournalResponse);
-  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
-  rpc CreateEliminationRule(CreateEliminationRuleRequest) returns (CreateEliminationRuleResponse);
-  rpc RunEliminations(RunEliminationsRequest) returns (RunEliminationsResponse);
-  rpc GetCustomerStatement(CustomerStatementRequest) returns (CustomerStatementResponse);
-  rpc GetSourceDocument(SourceDocumentRequest) returns (SourceDocumentResponse);
-  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
-  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
-  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
-  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
-  rpc CreateSuspenseEntry(CreateSuspenseEntryRequest) returns (CreateSuspenseEntryResponse);
-  rpc CorrectEntry(CorrectEntryRequest) returns (CorrectEntryResponse);
-  rpc CreateRecurringJournal(CreateRecurringJournalRequest) returns (CreateRecurringJournalResponse);
-  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
-  rpc GetCashFlowStatement(CashFlowStatementRequest) returns (CashFlowStatementResponse);
-  rpc CreateLegalEntity(CreateLegalEntityRequest) returns (CreateLegalEntityResponse);
-  rpc GetLegalEntity(GetLegalEntityRequest) returns (GetLegalEntityResponse);
-  rpc ListLegalEntities(ListLegalEntitiesRequest) returns (ListLegalEntitiesResponse);
-  rpc SetPrimaryLegalEntity(SetPrimaryLegalEntityRequest) returns (SetPrimaryLegalEntityResponse);
-  rpc GetIncomeStatement(IncomeStatementRequest) returns (IncomeStatementResponse);
-  rpc GetBalanceSheet(BalanceSheetRequest) returns (BalanceSheetResponse);
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
   rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
   rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse);
@@ -77,6 +48,23 @@ service FinanceService {
   rpc CreatePaymentRun(CreatePaymentRunRequest) returns (CreatePaymentRunResponse);
   rpc ProcessPaymentRun(ProcessPaymentRunRequest) returns (ProcessPaymentRunResponse);
   rpc ListPaymentRuns(ListPaymentRunsRequest) returns (ListPaymentRunsResponse);
+  rpc CreateRecurringJournal(CreateRecurringJournalRequest) returns (CreateRecurringJournalResponse);
+  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
+  rpc CreateSuspenseEntry(CreateSuspenseEntryRequest) returns (CreateSuspenseEntryResponse);
+  rpc CorrectEntry(CorrectEntryRequest) returns (CorrectEntryResponse);
+  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
+  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
+  rpc GetSourceDocument(SourceDocumentRequest) returns (SourceDocumentResponse);
+  rpc GetCustomerStatement(CustomerStatementRequest) returns (CustomerStatementResponse);
+  rpc CreateEliminationRule(CreateEliminationRuleRequest) returns (CreateEliminationRuleResponse);
+  rpc RunEliminations(RunEliminationsRequest) returns (RunEliminationsResponse);
+  rpc GetIncomeStatement(IncomeStatementRequest) returns (IncomeStatementResponse);
+  rpc GetBalanceSheet(BalanceSheetRequest) returns (BalanceSheetResponse);
+  rpc CreateLegalEntity(CreateLegalEntityRequest) returns (CreateLegalEntityResponse);
+  rpc GetLegalEntity(GetLegalEntityRequest) returns (GetLegalEntityResponse);
+  rpc ListLegalEntities(ListLegalEntitiesRequest) returns (ListLegalEntitiesResponse);
+  rpc SetPrimaryLegalEntity(SetPrimaryLegalEntityRequest) returns (SetPrimaryLegalEntityResponse);
+  rpc GetCashFlowStatement(CashFlowStatementRequest) returns (CashFlowStatementResponse);
 }
 
 
@@ -599,6 +587,64 @@ message BudgetVsActualLine {
 
 message BudgetVsActualResponse {
   repeated BudgetVsActualLine lines = 1;
+}
+
+message SourceDocumentRequest {
+  string journal_entry_id = 1;
+}
+
+message SourceDocumentResponse {
+  string document_type = 1;
+  string document_id = 2;
+  string reference = 3;
+  string description = 4;
+  string amount = 5;
+  string date = 6;
+  repeated JournalEntryLine lines = 7;
+}
+
+message CustomerStatementRequest {
+  string customer_id = 1;
+  string as_of_date = 2;
+}
+
+message CustomerStatementLine {
+  string date = 1;
+  string document_type = 2;
+  string reference = 3;
+  string debit = 4;
+  string credit = 5;
+  string balance = 6;
+}
+
+message CustomerStatementResponse {
+  string customer_name = 1;
+  repeated CustomerStatementLine lines = 2;
+  string total_outstanding = 3;
+}
+
+message EliminationRule {
+  string id = 1;
+  string intercompany_account_id = 2;
+  string counterparty_legal_entity = 3;
+  string elimination_account_id = 4;
+}
+
+message CreateEliminationRuleRequest {
+  string intercompany_account_id = 1;
+  string counterparty_legal_entity = 2;
+  string elimination_account_id = 3;
+}
+
+message CreateEliminationRuleResponse { EliminationRule rule = 1; }
+
+message RunEliminationsRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message RunEliminationsResponse {
+  string journal_entry_id = 1;
 }
 
 message SourceDocumentRequest {
