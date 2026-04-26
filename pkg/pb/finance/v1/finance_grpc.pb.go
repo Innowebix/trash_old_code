@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GetCashFlowStatement_FullMethodName    = "/finance.v1.FinanceService/GetCashFlowStatement"
 	FinanceService_CreateLegalEntity_FullMethodName       = "/finance.v1.FinanceService/CreateLegalEntity"
 	FinanceService_GetLegalEntity_FullMethodName          = "/finance.v1.FinanceService/GetLegalEntity"
 	FinanceService_ListLegalEntities_FullMethodName       = "/finance.v1.FinanceService/ListLegalEntities"
@@ -74,6 +75,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GetCashFlowStatement(ctx context.Context, in *CashFlowStatementRequest, opts ...grpc.CallOption) (*CashFlowStatementResponse, error)
 	CreateLegalEntity(ctx context.Context, in *CreateLegalEntityRequest, opts ...grpc.CallOption) (*CreateLegalEntityResponse, error)
 	GetLegalEntity(ctx context.Context, in *GetLegalEntityRequest, opts ...grpc.CallOption) (*GetLegalEntityResponse, error)
 	ListLegalEntities(ctx context.Context, in *ListLegalEntitiesRequest, opts ...grpc.CallOption) (*ListLegalEntitiesResponse, error)
@@ -131,6 +133,16 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GetCashFlowStatement(ctx context.Context, in *CashFlowStatementRequest, opts ...grpc.CallOption) (*CashFlowStatementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CashFlowStatementResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetCashFlowStatement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) CreateLegalEntity(ctx context.Context, in *CreateLegalEntityRequest, opts ...grpc.CallOption) (*CreateLegalEntityResponse, error) {
@@ -627,6 +639,7 @@ func (c *financeServiceClient) ListPaymentRuns(ctx context.Context, in *ListPaym
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GetCashFlowStatement(context.Context, *CashFlowStatementRequest) (*CashFlowStatementResponse, error)
 	CreateLegalEntity(context.Context, *CreateLegalEntityRequest) (*CreateLegalEntityResponse, error)
 	GetLegalEntity(context.Context, *GetLegalEntityRequest) (*GetLegalEntityResponse, error)
 	ListLegalEntities(context.Context, *ListLegalEntitiesRequest) (*ListLegalEntitiesResponse, error)
@@ -686,6 +699,9 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GetCashFlowStatement(context.Context, *CashFlowStatementRequest) (*CashFlowStatementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCashFlowStatement not implemented")
+}
 func (UnimplementedFinanceServiceServer) CreateLegalEntity(context.Context, *CreateLegalEntityRequest) (*CreateLegalEntityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateLegalEntity not implemented")
 }
@@ -852,6 +868,24 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GetCashFlowStatement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CashFlowStatementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetCashFlowStatement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetCashFlowStatement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetCashFlowStatement(ctx, req.(*CashFlowStatementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreateLegalEntity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -1743,6 +1777,10 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetCashFlowStatement",
+			Handler:    _FinanceService_GetCashFlowStatement_Handler,
+		},
 		{
 			MethodName: "CreateLegalEntity",
 			Handler:    _FinanceService_CreateLegalEntity_Handler,

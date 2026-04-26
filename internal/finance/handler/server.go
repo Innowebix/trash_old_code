@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"math/big"
@@ -194,6 +195,7 @@ func (s *FinanceServer) PostJournalEntry(ctx context.Context, req *financev1.Pos
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
 
+	s.publishEvent(tx, req.EntryId, "JournalEntry", "finance.journal_entry.posted", map[string]interface{}{"entry_id": req.EntryId})
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -270,7 +272,6 @@ func (s *FinanceServer) CreateSupplierInvoice(ctx context.Context, req *financev
 	}
 	defer tx.Rollback()
 
-	// handle empty numeric strings → nil
 	total := interface{}(nil)
 	taxAmt := interface{}(nil)
 	if req.TotalAmount != "" {
@@ -360,7 +361,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to approve invoice")
 	}
 
-	// Compute net amount from lines (sum of qty * unit price)
 	var netAmountStr string
 	err = tx.QueryRowContext(ctx,
 		`SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
@@ -371,7 +371,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	}
 	netRat, _ := new(big.Rat).SetString(netAmountStr)
 
-	// Tax determination (jurisdiction‑based)
 	taxInfo, _ := s.determineTax(ctx, tenantID)
 	taxRat := new(big.Rat).SetInt64(0)
 	if taxInfo != nil && taxInfo.TaxRate != "" {
@@ -384,7 +383,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	grossAmount := ratToDecimalString(grossRat)
 	taxStr := ratToDecimalString(taxRat)
 
-	// Create journal entry
 	entryDate := time.Now().Format("2006-01-02")
 	var entryNumber int64
 	err = tx.QueryRowContext(ctx,
@@ -417,7 +415,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to create journal entry")
 	}
 
-	// Credit AP (gross)
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 VALUES ($1, $2, 0, $3, 'Supplier invoice')`,
@@ -426,7 +423,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert AP credit line")
 	}
 
-	// Debit expense (net) for each line
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 SELECT $1, sil.account_id, (COALESCE(sil.quantity,0) * COALESCE(sil.unit_price,0)), 0, sil.description
@@ -437,7 +433,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert expense debit lines")
 	}
 
-	// Debit tax (if any)
 	if taxRat.Sign() > 0 && taxInfo != nil {
 		var taxDebitAccountID string
 		if taxInfo.IsRecoverable {
@@ -454,7 +449,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 			journalID, taxDebitAccountID, taxStr)
 	}
 
-	// Balance check
 	var dr, cr string
 	_ = tx.QueryRowContext(ctx,
 		`SELECT SUM(debit_amount)::text, SUM(credit_amount)::text FROM journal_entry_lines WHERE journal_entry_id = $1`,
@@ -465,7 +459,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.InvalidArgument, "journal entry unbalanced")
 	}
 
-	// Post
 	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to mark posted")
@@ -491,6 +484,7 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to link journal entry")
 	}
 
+	s.publishEvent(tx, journalID, "SupplierInvoice", "finance.supplier_invoice.posted", map[string]interface{}{"invoice_id": req.InvoiceId, "journal_id": journalID})
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -621,7 +615,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to update invoice status")
 	}
 
-	// Compute net revenue from lines
 	var netAmountStr string
 	err = tx.QueryRowContext(ctx,
 		`SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
@@ -632,7 +625,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	}
 	netRat, _ := new(big.Rat).SetString(netAmountStr)
 
-	// Tax determination for output tax
 	taxInfo, _ := s.determineTax(ctx, tenantID)
 	taxRat := new(big.Rat).SetInt64(0)
 	if taxInfo != nil && taxInfo.TaxRate != "" {
@@ -645,7 +637,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	grossAmount := ratToDecimalString(grossRat)
 	taxStr := ratToDecimalString(taxRat)
 
-	// Create journal entry
 	entryDate := time.Now().Format("2006-01-02")
 	var entryNumber int64
 	err = tx.QueryRowContext(ctx,
@@ -677,7 +668,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to create journal entry")
 	}
 
-	// Debit AR (gross)
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 VALUES ($1, $2, $3, 0, 'Customer invoice')`,
@@ -686,7 +676,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert AR debit line")
 	}
 
-	// Credit revenue (net) for each line
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 SELECT $1, cil.account_id, 0, (COALESCE(cil.quantity,0) * COALESCE(cil.unit_price,0)), cil.description
@@ -697,7 +686,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert revenue credit lines")
 	}
 
-	// Credit tax payable (output tax)
 	if taxRat.Sign() > 0 && taxInfo != nil {
 		_, _ = tx.ExecContext(ctx,
 			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
@@ -705,7 +693,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 			journalID, taxInfo.TaxAccountID, taxStr)
 	}
 
-	// Balance check
 	var dr, cr string
 	_ = tx.QueryRowContext(ctx,
 		`SELECT SUM(debit_amount)::text, SUM(credit_amount)::text FROM journal_entry_lines WHERE journal_entry_id = $1`,
@@ -716,7 +703,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.InvalidArgument, "journal entry unbalanced")
 	}
 
-	// Post
 	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to mark journal entry posted")
@@ -742,6 +728,7 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to link journal entry")
 	}
 
+	s.publishEvent(tx, journalID, "CustomerInvoice", "finance.customer_invoice.posted", map[string]interface{}{"invoice_id": req.InvoiceId, "journal_id": journalID})
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -873,7 +860,6 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		totalAllocated += amt
 	}
 
-	// Debit Cash
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 VALUES ($1, $2, $3, 0, 'Cash receipt')`,
@@ -882,7 +868,6 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		return nil, status.Error(codes.Internal, "failed to insert cash debit line")
 	}
 
-	// Credit AR
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 VALUES ($1, $2, 0, $3, 'Payment allocation')`,
@@ -916,6 +901,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
 
+	s.publishEvent(tx, journalID, "Receipt", "finance.receipt.posted", map[string]interface{}{"receipt_id": req.ReceiptId, "journal_id": journalID})
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -1193,4 +1179,14 @@ func (s *FinanceServer) GetAgedPayables(ctx context.Context, req *financev1.Aged
 		Lines:          lines,
 		TotalOutstanding: ratToDecimalString(total),
 	}, nil
+}
+
+// publishEvent writes an outbox record for CDC
+func (s *FinanceServer) publishEvent(tx *sql.Tx, aggregateID string, aggregateType, eventType string, payload map[string]interface{}) error {
+	payloadJSON, _ := json.Marshal(payload)
+	_, err := tx.ExecContext(context.Background(),
+		`INSERT INTO outbox (aggregate_id, aggregate_type, event_type, payload)
+		 VALUES ($1, $2, $3, $4)`,
+		aggregateID, aggregateType, eventType, payloadJSON)
+	return err
 }

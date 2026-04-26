@@ -5,6 +5,7 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GetCashFlowStatement(CashFlowStatementRequest) returns (CashFlowStatementResponse);
   rpc CreateLegalEntity(CreateLegalEntityRequest) returns (CreateLegalEntityResponse);
   rpc GetLegalEntity(GetLegalEntityRequest) returns (GetLegalEntityResponse);
   rpc ListLegalEntities(ListLegalEntitiesRequest) returns (ListLegalEntitiesResponse);
@@ -312,3 +313,20 @@ message ListLegalEntitiesResponse { repeated LegalEntity legal_entities = 1; }
 
 message SetPrimaryLegalEntityRequest { string entity_id = 1; }
 message SetPrimaryLegalEntityResponse {}
+
+// Cash Flow Statement
+message CashFlowLine {
+  string category = 1;          // Operating, Investing, Financing
+  string description = 2;
+  string amount = 3;            // positive = inflow, negative = outflow
+}
+
+message CashFlowStatementRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message CashFlowStatementResponse {
+  repeated CashFlowLine lines = 1;
+  string net_cash_flow = 2;
+}
