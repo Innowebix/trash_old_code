@@ -19,6 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_CreateLegalEntity_FullMethodName       = "/finance.v1.FinanceService/CreateLegalEntity"
+	FinanceService_GetLegalEntity_FullMethodName          = "/finance.v1.FinanceService/GetLegalEntity"
+	FinanceService_ListLegalEntities_FullMethodName       = "/finance.v1.FinanceService/ListLegalEntities"
+	FinanceService_SetPrimaryLegalEntity_FullMethodName   = "/finance.v1.FinanceService/SetPrimaryLegalEntity"
 	FinanceService_GetIncomeStatement_FullMethodName      = "/finance.v1.FinanceService/GetIncomeStatement"
 	FinanceService_GetBalanceSheet_FullMethodName         = "/finance.v1.FinanceService/GetBalanceSheet"
 	FinanceService_CreateAccount_FullMethodName           = "/finance.v1.FinanceService/CreateAccount"
@@ -70,6 +74,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	CreateLegalEntity(ctx context.Context, in *CreateLegalEntityRequest, opts ...grpc.CallOption) (*CreateLegalEntityResponse, error)
+	GetLegalEntity(ctx context.Context, in *GetLegalEntityRequest, opts ...grpc.CallOption) (*GetLegalEntityResponse, error)
+	ListLegalEntities(ctx context.Context, in *ListLegalEntitiesRequest, opts ...grpc.CallOption) (*ListLegalEntitiesResponse, error)
+	SetPrimaryLegalEntity(ctx context.Context, in *SetPrimaryLegalEntityRequest, opts ...grpc.CallOption) (*SetPrimaryLegalEntityResponse, error)
 	GetIncomeStatement(ctx context.Context, in *IncomeStatementRequest, opts ...grpc.CallOption) (*IncomeStatementResponse, error)
 	GetBalanceSheet(ctx context.Context, in *BalanceSheetRequest, opts ...grpc.CallOption) (*BalanceSheetResponse, error)
 	CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error)
@@ -123,6 +131,46 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) CreateLegalEntity(ctx context.Context, in *CreateLegalEntityRequest, opts ...grpc.CallOption) (*CreateLegalEntityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateLegalEntityResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateLegalEntity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetLegalEntity(ctx context.Context, in *GetLegalEntityRequest, opts ...grpc.CallOption) (*GetLegalEntityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetLegalEntityResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetLegalEntity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ListLegalEntities(ctx context.Context, in *ListLegalEntitiesRequest, opts ...grpc.CallOption) (*ListLegalEntitiesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListLegalEntitiesResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ListLegalEntities_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) SetPrimaryLegalEntity(ctx context.Context, in *SetPrimaryLegalEntityRequest, opts ...grpc.CallOption) (*SetPrimaryLegalEntityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetPrimaryLegalEntityResponse)
+	err := c.cc.Invoke(ctx, FinanceService_SetPrimaryLegalEntity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GetIncomeStatement(ctx context.Context, in *IncomeStatementRequest, opts ...grpc.CallOption) (*IncomeStatementResponse, error) {
@@ -579,6 +627,10 @@ func (c *financeServiceClient) ListPaymentRuns(ctx context.Context, in *ListPaym
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	CreateLegalEntity(context.Context, *CreateLegalEntityRequest) (*CreateLegalEntityResponse, error)
+	GetLegalEntity(context.Context, *GetLegalEntityRequest) (*GetLegalEntityResponse, error)
+	ListLegalEntities(context.Context, *ListLegalEntitiesRequest) (*ListLegalEntitiesResponse, error)
+	SetPrimaryLegalEntity(context.Context, *SetPrimaryLegalEntityRequest) (*SetPrimaryLegalEntityResponse, error)
 	GetIncomeStatement(context.Context, *IncomeStatementRequest) (*IncomeStatementResponse, error)
 	GetBalanceSheet(context.Context, *BalanceSheetRequest) (*BalanceSheetResponse, error)
 	CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error)
@@ -634,6 +686,18 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) CreateLegalEntity(context.Context, *CreateLegalEntityRequest) (*CreateLegalEntityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateLegalEntity not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetLegalEntity(context.Context, *GetLegalEntityRequest) (*GetLegalEntityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetLegalEntity not implemented")
+}
+func (UnimplementedFinanceServiceServer) ListLegalEntities(context.Context, *ListLegalEntitiesRequest) (*ListLegalEntitiesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListLegalEntities not implemented")
+}
+func (UnimplementedFinanceServiceServer) SetPrimaryLegalEntity(context.Context, *SetPrimaryLegalEntityRequest) (*SetPrimaryLegalEntityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPrimaryLegalEntity not implemented")
+}
 func (UnimplementedFinanceServiceServer) GetIncomeStatement(context.Context, *IncomeStatementRequest) (*IncomeStatementResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetIncomeStatement not implemented")
 }
@@ -788,6 +852,78 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_CreateLegalEntity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateLegalEntityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateLegalEntity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateLegalEntity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateLegalEntity(ctx, req.(*CreateLegalEntityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetLegalEntity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetLegalEntityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetLegalEntity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetLegalEntity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetLegalEntity(ctx, req.(*GetLegalEntityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ListLegalEntities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListLegalEntitiesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ListLegalEntities(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ListLegalEntities_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ListLegalEntities(ctx, req.(*ListLegalEntitiesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_SetPrimaryLegalEntity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPrimaryLegalEntityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).SetPrimaryLegalEntity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_SetPrimaryLegalEntity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).SetPrimaryLegalEntity(ctx, req.(*SetPrimaryLegalEntityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GetIncomeStatement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -1607,6 +1743,22 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateLegalEntity",
+			Handler:    _FinanceService_CreateLegalEntity_Handler,
+		},
+		{
+			MethodName: "GetLegalEntity",
+			Handler:    _FinanceService_GetLegalEntity_Handler,
+		},
+		{
+			MethodName: "ListLegalEntities",
+			Handler:    _FinanceService_ListLegalEntities_Handler,
+		},
+		{
+			MethodName: "SetPrimaryLegalEntity",
+			Handler:    _FinanceService_SetPrimaryLegalEntity_Handler,
+		},
 		{
 			MethodName: "GetIncomeStatement",
 			Handler:    _FinanceService_GetIncomeStatement_Handler,

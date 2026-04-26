@@ -5,6 +5,10 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc CreateLegalEntity(CreateLegalEntityRequest) returns (CreateLegalEntityResponse);
+  rpc GetLegalEntity(GetLegalEntityRequest) returns (GetLegalEntityResponse);
+  rpc ListLegalEntities(ListLegalEntitiesRequest) returns (ListLegalEntitiesResponse);
+  rpc SetPrimaryLegalEntity(SetPrimaryLegalEntityRequest) returns (SetPrimaryLegalEntityResponse);
   rpc GetIncomeStatement(IncomeStatementRequest) returns (IncomeStatementResponse);
   rpc GetBalanceSheet(BalanceSheetRequest) returns (BalanceSheetResponse);
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
@@ -276,3 +280,35 @@ message BalanceSheetResponse {
   string total_equity = 6;
   string total_liabilities_and_equity = 7;
 }
+
+// Legal Entities
+message LegalEntity {
+  string id = 1;
+  string tenant_id = 2;
+  string entity_code = 3;
+  string entity_name = 4;
+  string country = 5;
+  string tax_id = 6;
+  string functional_currency = 7;
+  bool is_primary = 8;
+}
+
+message CreateLegalEntityRequest {
+  string entity_code = 1;
+  string entity_name = 2;
+  string country = 3;
+  string tax_id = 4;
+  string functional_currency = 5;
+  bool is_primary = 6;
+}
+
+message CreateLegalEntityResponse { LegalEntity legal_entity = 1; }
+
+message GetLegalEntityRequest { string entity_id = 1; }
+message GetLegalEntityResponse { LegalEntity legal_entity = 1; }
+
+message ListLegalEntitiesRequest {}
+message ListLegalEntitiesResponse { repeated LegalEntity legal_entities = 1; }
+
+message SetPrimaryLegalEntityRequest { string entity_id = 1; }
+message SetPrimaryLegalEntityResponse {}

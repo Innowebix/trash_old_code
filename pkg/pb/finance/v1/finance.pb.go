@@ -7081,6 +7081,483 @@ func (x *BalanceSheetResponse) GetTotalLiabilitiesAndEquity() string {
 	return ""
 }
 
+// Legal Entities
+type LegalEntity struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	TenantId           string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	EntityCode         string                 `protobuf:"bytes,3,opt,name=entity_code,json=entityCode,proto3" json:"entity_code,omitempty"`
+	EntityName         string                 `protobuf:"bytes,4,opt,name=entity_name,json=entityName,proto3" json:"entity_name,omitempty"`
+	Country            string                 `protobuf:"bytes,5,opt,name=country,proto3" json:"country,omitempty"`
+	TaxId              string                 `protobuf:"bytes,6,opt,name=tax_id,json=taxId,proto3" json:"tax_id,omitempty"`
+	FunctionalCurrency string                 `protobuf:"bytes,7,opt,name=functional_currency,json=functionalCurrency,proto3" json:"functional_currency,omitempty"`
+	IsPrimary          bool                   `protobuf:"varint,8,opt,name=is_primary,json=isPrimary,proto3" json:"is_primary,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *LegalEntity) Reset() {
+	*x = LegalEntity{}
+	mi := &file_finance_proto_msgTypes[116]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LegalEntity) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LegalEntity) ProtoMessage() {}
+
+func (x *LegalEntity) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[116]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LegalEntity.ProtoReflect.Descriptor instead.
+func (*LegalEntity) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{116}
+}
+
+func (x *LegalEntity) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetEntityCode() string {
+	if x != nil {
+		return x.EntityCode
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetEntityName() string {
+	if x != nil {
+		return x.EntityName
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetTaxId() string {
+	if x != nil {
+		return x.TaxId
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetFunctionalCurrency() string {
+	if x != nil {
+		return x.FunctionalCurrency
+	}
+	return ""
+}
+
+func (x *LegalEntity) GetIsPrimary() bool {
+	if x != nil {
+		return x.IsPrimary
+	}
+	return false
+}
+
+type CreateLegalEntityRequest struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	EntityCode         string                 `protobuf:"bytes,1,opt,name=entity_code,json=entityCode,proto3" json:"entity_code,omitempty"`
+	EntityName         string                 `protobuf:"bytes,2,opt,name=entity_name,json=entityName,proto3" json:"entity_name,omitempty"`
+	Country            string                 `protobuf:"bytes,3,opt,name=country,proto3" json:"country,omitempty"`
+	TaxId              string                 `protobuf:"bytes,4,opt,name=tax_id,json=taxId,proto3" json:"tax_id,omitempty"`
+	FunctionalCurrency string                 `protobuf:"bytes,5,opt,name=functional_currency,json=functionalCurrency,proto3" json:"functional_currency,omitempty"`
+	IsPrimary          bool                   `protobuf:"varint,6,opt,name=is_primary,json=isPrimary,proto3" json:"is_primary,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CreateLegalEntityRequest) Reset() {
+	*x = CreateLegalEntityRequest{}
+	mi := &file_finance_proto_msgTypes[117]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateLegalEntityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateLegalEntityRequest) ProtoMessage() {}
+
+func (x *CreateLegalEntityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[117]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateLegalEntityRequest.ProtoReflect.Descriptor instead.
+func (*CreateLegalEntityRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{117}
+}
+
+func (x *CreateLegalEntityRequest) GetEntityCode() string {
+	if x != nil {
+		return x.EntityCode
+	}
+	return ""
+}
+
+func (x *CreateLegalEntityRequest) GetEntityName() string {
+	if x != nil {
+		return x.EntityName
+	}
+	return ""
+}
+
+func (x *CreateLegalEntityRequest) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *CreateLegalEntityRequest) GetTaxId() string {
+	if x != nil {
+		return x.TaxId
+	}
+	return ""
+}
+
+func (x *CreateLegalEntityRequest) GetFunctionalCurrency() string {
+	if x != nil {
+		return x.FunctionalCurrency
+	}
+	return ""
+}
+
+func (x *CreateLegalEntityRequest) GetIsPrimary() bool {
+	if x != nil {
+		return x.IsPrimary
+	}
+	return false
+}
+
+type CreateLegalEntityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LegalEntity   *LegalEntity           `protobuf:"bytes,1,opt,name=legal_entity,json=legalEntity,proto3" json:"legal_entity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateLegalEntityResponse) Reset() {
+	*x = CreateLegalEntityResponse{}
+	mi := &file_finance_proto_msgTypes[118]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateLegalEntityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateLegalEntityResponse) ProtoMessage() {}
+
+func (x *CreateLegalEntityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[118]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateLegalEntityResponse.ProtoReflect.Descriptor instead.
+func (*CreateLegalEntityResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{118}
+}
+
+func (x *CreateLegalEntityResponse) GetLegalEntity() *LegalEntity {
+	if x != nil {
+		return x.LegalEntity
+	}
+	return nil
+}
+
+type GetLegalEntityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLegalEntityRequest) Reset() {
+	*x = GetLegalEntityRequest{}
+	mi := &file_finance_proto_msgTypes[119]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLegalEntityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLegalEntityRequest) ProtoMessage() {}
+
+func (x *GetLegalEntityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[119]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLegalEntityRequest.ProtoReflect.Descriptor instead.
+func (*GetLegalEntityRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{119}
+}
+
+func (x *GetLegalEntityRequest) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+type GetLegalEntityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LegalEntity   *LegalEntity           `protobuf:"bytes,1,opt,name=legal_entity,json=legalEntity,proto3" json:"legal_entity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLegalEntityResponse) Reset() {
+	*x = GetLegalEntityResponse{}
+	mi := &file_finance_proto_msgTypes[120]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLegalEntityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLegalEntityResponse) ProtoMessage() {}
+
+func (x *GetLegalEntityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[120]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLegalEntityResponse.ProtoReflect.Descriptor instead.
+func (*GetLegalEntityResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{120}
+}
+
+func (x *GetLegalEntityResponse) GetLegalEntity() *LegalEntity {
+	if x != nil {
+		return x.LegalEntity
+	}
+	return nil
+}
+
+type ListLegalEntitiesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLegalEntitiesRequest) Reset() {
+	*x = ListLegalEntitiesRequest{}
+	mi := &file_finance_proto_msgTypes[121]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLegalEntitiesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLegalEntitiesRequest) ProtoMessage() {}
+
+func (x *ListLegalEntitiesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[121]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLegalEntitiesRequest.ProtoReflect.Descriptor instead.
+func (*ListLegalEntitiesRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{121}
+}
+
+type ListLegalEntitiesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LegalEntities []*LegalEntity         `protobuf:"bytes,1,rep,name=legal_entities,json=legalEntities,proto3" json:"legal_entities,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLegalEntitiesResponse) Reset() {
+	*x = ListLegalEntitiesResponse{}
+	mi := &file_finance_proto_msgTypes[122]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLegalEntitiesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLegalEntitiesResponse) ProtoMessage() {}
+
+func (x *ListLegalEntitiesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[122]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLegalEntitiesResponse.ProtoReflect.Descriptor instead.
+func (*ListLegalEntitiesResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{122}
+}
+
+func (x *ListLegalEntitiesResponse) GetLegalEntities() []*LegalEntity {
+	if x != nil {
+		return x.LegalEntities
+	}
+	return nil
+}
+
+type SetPrimaryLegalEntityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPrimaryLegalEntityRequest) Reset() {
+	*x = SetPrimaryLegalEntityRequest{}
+	mi := &file_finance_proto_msgTypes[123]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPrimaryLegalEntityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPrimaryLegalEntityRequest) ProtoMessage() {}
+
+func (x *SetPrimaryLegalEntityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[123]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPrimaryLegalEntityRequest.ProtoReflect.Descriptor instead.
+func (*SetPrimaryLegalEntityRequest) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{123}
+}
+
+func (x *SetPrimaryLegalEntityRequest) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+type SetPrimaryLegalEntityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPrimaryLegalEntityResponse) Reset() {
+	*x = SetPrimaryLegalEntityResponse{}
+	mi := &file_finance_proto_msgTypes[124]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPrimaryLegalEntityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPrimaryLegalEntityResponse) ProtoMessage() {}
+
+func (x *SetPrimaryLegalEntityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_proto_msgTypes[124]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPrimaryLegalEntityResponse.ProtoReflect.Descriptor instead.
+func (*SetPrimaryLegalEntityResponse) Descriptor() ([]byte, []int) {
+	return file_finance_proto_rawDescGZIP(), []int{124}
+}
+
 var File_finance_proto protoreflect.FileDescriptor
 
 const file_finance_proto_rawDesc = "" +
@@ -7627,8 +8104,46 @@ const file_finance_proto_rawDesc = "" +
 	"\x11total_liabilities\x18\x04 \x01(\tR\x10totalLiabilities\x12?\n" +
 	"\fequity_lines\x18\x05 \x03(\v2\x1c.finance.v1.BalanceSheetLineR\vequityLines\x12!\n" +
 	"\ftotal_equity\x18\x06 \x01(\tR\vtotalEquity\x12?\n" +
-	"\x1ctotal_liabilities_and_equity\x18\a \x01(\tR\x19totalLiabilitiesAndEquity2\xb3 \n" +
-	"\x0eFinanceService\x12]\n" +
+	"\x1ctotal_liabilities_and_equity\x18\a \x01(\tR\x19totalLiabilitiesAndEquity\"\xfd\x01\n" +
+	"\vLegalEntity\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
+	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x1f\n" +
+	"\ventity_code\x18\x03 \x01(\tR\n" +
+	"entityCode\x12\x1f\n" +
+	"\ventity_name\x18\x04 \x01(\tR\n" +
+	"entityName\x12\x18\n" +
+	"\acountry\x18\x05 \x01(\tR\acountry\x12\x15\n" +
+	"\x06tax_id\x18\x06 \x01(\tR\x05taxId\x12/\n" +
+	"\x13functional_currency\x18\a \x01(\tR\x12functionalCurrency\x12\x1d\n" +
+	"\n" +
+	"is_primary\x18\b \x01(\bR\tisPrimary\"\xdd\x01\n" +
+	"\x18CreateLegalEntityRequest\x12\x1f\n" +
+	"\ventity_code\x18\x01 \x01(\tR\n" +
+	"entityCode\x12\x1f\n" +
+	"\ventity_name\x18\x02 \x01(\tR\n" +
+	"entityName\x12\x18\n" +
+	"\acountry\x18\x03 \x01(\tR\acountry\x12\x15\n" +
+	"\x06tax_id\x18\x04 \x01(\tR\x05taxId\x12/\n" +
+	"\x13functional_currency\x18\x05 \x01(\tR\x12functionalCurrency\x12\x1d\n" +
+	"\n" +
+	"is_primary\x18\x06 \x01(\bR\tisPrimary\"W\n" +
+	"\x19CreateLegalEntityResponse\x12:\n" +
+	"\flegal_entity\x18\x01 \x01(\v2\x17.finance.v1.LegalEntityR\vlegalEntity\"4\n" +
+	"\x15GetLegalEntityRequest\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId\"T\n" +
+	"\x16GetLegalEntityResponse\x12:\n" +
+	"\flegal_entity\x18\x01 \x01(\v2\x17.finance.v1.LegalEntityR\vlegalEntity\"\x1a\n" +
+	"\x18ListLegalEntitiesRequest\"[\n" +
+	"\x19ListLegalEntitiesResponse\x12>\n" +
+	"\x0elegal_entities\x18\x01 \x03(\v2\x17.finance.v1.LegalEntityR\rlegalEntities\";\n" +
+	"\x1cSetPrimaryLegalEntityRequest\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId\"\x1f\n" +
+	"\x1dSetPrimaryLegalEntityResponse2\xbe#\n" +
+	"\x0eFinanceService\x12`\n" +
+	"\x11CreateLegalEntity\x12$.finance.v1.CreateLegalEntityRequest\x1a%.finance.v1.CreateLegalEntityResponse\x12W\n" +
+	"\x0eGetLegalEntity\x12!.finance.v1.GetLegalEntityRequest\x1a\".finance.v1.GetLegalEntityResponse\x12`\n" +
+	"\x11ListLegalEntities\x12$.finance.v1.ListLegalEntitiesRequest\x1a%.finance.v1.ListLegalEntitiesResponse\x12l\n" +
+	"\x15SetPrimaryLegalEntity\x12(.finance.v1.SetPrimaryLegalEntityRequest\x1a).finance.v1.SetPrimaryLegalEntityResponse\x12]\n" +
 	"\x12GetIncomeStatement\x12\".finance.v1.IncomeStatementRequest\x1a#.finance.v1.IncomeStatementResponse\x12T\n" +
 	"\x0fGetBalanceSheet\x12\x1f.finance.v1.BalanceSheetRequest\x1a .finance.v1.BalanceSheetResponse\x12T\n" +
 	"\rCreateAccount\x12 .finance.v1.CreateAccountRequest\x1a!.finance.v1.CreateAccountResponse\x12Q\n" +
@@ -7689,7 +8204,7 @@ func file_finance_proto_rawDescGZIP() []byte {
 	return file_finance_proto_rawDescData
 }
 
-var file_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 116)
+var file_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 125)
 var file_finance_proto_goTypes = []any{
 	(*Account)(nil),                         // 0: finance.v1.Account
 	(*CreateAccountRequest)(nil),            // 1: finance.v1.CreateAccountRequest
@@ -7807,6 +8322,15 @@ var file_finance_proto_goTypes = []any{
 	(*BalanceSheetRequest)(nil),             // 113: finance.v1.BalanceSheetRequest
 	(*BalanceSheetLine)(nil),                // 114: finance.v1.BalanceSheetLine
 	(*BalanceSheetResponse)(nil),            // 115: finance.v1.BalanceSheetResponse
+	(*LegalEntity)(nil),                     // 116: finance.v1.LegalEntity
+	(*CreateLegalEntityRequest)(nil),        // 117: finance.v1.CreateLegalEntityRequest
+	(*CreateLegalEntityResponse)(nil),       // 118: finance.v1.CreateLegalEntityResponse
+	(*GetLegalEntityRequest)(nil),           // 119: finance.v1.GetLegalEntityRequest
+	(*GetLegalEntityResponse)(nil),          // 120: finance.v1.GetLegalEntityResponse
+	(*ListLegalEntitiesRequest)(nil),        // 121: finance.v1.ListLegalEntitiesRequest
+	(*ListLegalEntitiesResponse)(nil),       // 122: finance.v1.ListLegalEntitiesResponse
+	(*SetPrimaryLegalEntityRequest)(nil),    // 123: finance.v1.SetPrimaryLegalEntityRequest
+	(*SetPrimaryLegalEntityResponse)(nil),   // 124: finance.v1.SetPrimaryLegalEntityResponse
 }
 var file_finance_proto_depIdxs = []int32{
 	0,   // 0: finance.v1.CreateAccountResponse.account:type_name -> finance.v1.Account
@@ -7844,101 +8368,112 @@ var file_finance_proto_depIdxs = []int32{
 	114, // 32: finance.v1.BalanceSheetResponse.asset_lines:type_name -> finance.v1.BalanceSheetLine
 	114, // 33: finance.v1.BalanceSheetResponse.liability_lines:type_name -> finance.v1.BalanceSheetLine
 	114, // 34: finance.v1.BalanceSheetResponse.equity_lines:type_name -> finance.v1.BalanceSheetLine
-	110, // 35: finance.v1.FinanceService.GetIncomeStatement:input_type -> finance.v1.IncomeStatementRequest
-	113, // 36: finance.v1.FinanceService.GetBalanceSheet:input_type -> finance.v1.BalanceSheetRequest
-	1,   // 37: finance.v1.FinanceService.CreateAccount:input_type -> finance.v1.CreateAccountRequest
-	3,   // 38: finance.v1.FinanceService.ListAccounts:input_type -> finance.v1.ListAccountsRequest
-	6,   // 39: finance.v1.FinanceService.CreateJournalEntry:input_type -> finance.v1.CreateJournalEntryRequest
-	8,   // 40: finance.v1.FinanceService.PostJournalEntry:input_type -> finance.v1.PostJournalEntryRequest
-	10,  // 41: finance.v1.FinanceService.GetJournalEntry:input_type -> finance.v1.GetJournalEntryRequest
-	14,  // 42: finance.v1.FinanceService.CreateSupplier:input_type -> finance.v1.CreateSupplierRequest
-	16,  // 43: finance.v1.FinanceService.CreateSupplierInvoice:input_type -> finance.v1.CreateSupplierInvoiceRequest
-	18,  // 44: finance.v1.FinanceService.PostSupplierInvoice:input_type -> finance.v1.PostSupplierInvoiceRequest
-	22,  // 45: finance.v1.FinanceService.CreateCustomer:input_type -> finance.v1.CreateCustomerRequest
-	24,  // 46: finance.v1.FinanceService.CreateCustomerInvoice:input_type -> finance.v1.CreateCustomerInvoiceRequest
-	26,  // 47: finance.v1.FinanceService.PostCustomerInvoice:input_type -> finance.v1.PostCustomerInvoiceRequest
-	28,  // 48: finance.v1.FinanceService.CreateReceipt:input_type -> finance.v1.CreateReceiptRequest
-	31,  // 49: finance.v1.FinanceService.PostReceipt:input_type -> finance.v1.PostReceiptRequest
-	35,  // 50: finance.v1.FinanceService.CreateFiscalYear:input_type -> finance.v1.CreateFiscalYearRequest
-	37,  // 51: finance.v1.FinanceService.CreateFiscalPeriod:input_type -> finance.v1.CreateFiscalPeriodRequest
-	39,  // 52: finance.v1.FinanceService.ClosePeriod:input_type -> finance.v1.ClosePeriodRequest
-	41,  // 53: finance.v1.FinanceService.OpenPeriod:input_type -> finance.v1.OpenPeriodRequest
-	43,  // 54: finance.v1.FinanceService.GetTrialBalance:input_type -> finance.v1.TrialBalanceRequest
-	46,  // 55: finance.v1.FinanceService.GetAgedReceivables:input_type -> finance.v1.AgedReceivablesRequest
-	49,  // 56: finance.v1.FinanceService.GetAgedPayables:input_type -> finance.v1.AgedPayablesRequest
-	53,  // 57: finance.v1.FinanceService.CreateTaxCode:input_type -> finance.v1.CreateTaxCodeRequest
-	55,  // 58: finance.v1.FinanceService.ListTaxCodes:input_type -> finance.v1.ListTaxCodesRequest
-	58,  // 59: finance.v1.FinanceService.GetTaxTransactions:input_type -> finance.v1.GetTaxTransactionsRequest
-	62,  // 60: finance.v1.FinanceService.CreateFixedAsset:input_type -> finance.v1.CreateFixedAssetRequest
-	64,  // 61: finance.v1.FinanceService.ListFixedAssets:input_type -> finance.v1.ListFixedAssetsRequest
-	66,  // 62: finance.v1.FinanceService.RunDepreciation:input_type -> finance.v1.RunDepreciationRequest
-	68,  // 63: finance.v1.FinanceService.GetDepreciationSchedule:input_type -> finance.v1.GetDepreciationScheduleRequest
-	73,  // 64: finance.v1.FinanceService.CreateBankAccount:input_type -> finance.v1.CreateBankAccountRequest
-	75,  // 65: finance.v1.FinanceService.ListBankAccounts:input_type -> finance.v1.ListBankAccountsRequest
-	77,  // 66: finance.v1.FinanceService.ImportBankStatement:input_type -> finance.v1.ImportBankStatementRequest
-	79,  // 67: finance.v1.FinanceService.AutoMatch:input_type -> finance.v1.AutoMatchRequest
-	81,  // 68: finance.v1.FinanceService.ManualMatch:input_type -> finance.v1.ManualMatchRequest
-	83,  // 69: finance.v1.FinanceService.GetUnreconciled:input_type -> finance.v1.GetUnreconciledRequest
-	86,  // 70: finance.v1.FinanceService.GetAuditTrail:input_type -> finance.v1.GetAuditTrailRequest
-	89,  // 71: finance.v1.FinanceService.CreateExchangeRate:input_type -> finance.v1.CreateExchangeRateRequest
-	91,  // 72: finance.v1.FinanceService.RunRevaluation:input_type -> finance.v1.RunRevaluationRequest
-	94,  // 73: finance.v1.FinanceService.CreateWorkflow:input_type -> finance.v1.CreateWorkflowRequest
-	96,  // 74: finance.v1.FinanceService.StartWorkflow:input_type -> finance.v1.StartWorkflowRequest
-	98,  // 75: finance.v1.FinanceService.ApproveTask:input_type -> finance.v1.ApproveTaskRequest
-	100, // 76: finance.v1.FinanceService.RejectTask:input_type -> finance.v1.RejectTaskRequest
-	104, // 77: finance.v1.FinanceService.CreatePaymentRun:input_type -> finance.v1.CreatePaymentRunRequest
-	106, // 78: finance.v1.FinanceService.ProcessPaymentRun:input_type -> finance.v1.ProcessPaymentRunRequest
-	108, // 79: finance.v1.FinanceService.ListPaymentRuns:input_type -> finance.v1.ListPaymentRunsRequest
-	112, // 80: finance.v1.FinanceService.GetIncomeStatement:output_type -> finance.v1.IncomeStatementResponse
-	115, // 81: finance.v1.FinanceService.GetBalanceSheet:output_type -> finance.v1.BalanceSheetResponse
-	2,   // 82: finance.v1.FinanceService.CreateAccount:output_type -> finance.v1.CreateAccountResponse
-	4,   // 83: finance.v1.FinanceService.ListAccounts:output_type -> finance.v1.ListAccountsResponse
-	7,   // 84: finance.v1.FinanceService.CreateJournalEntry:output_type -> finance.v1.CreateJournalEntryResponse
-	9,   // 85: finance.v1.FinanceService.PostJournalEntry:output_type -> finance.v1.PostJournalEntryResponse
-	11,  // 86: finance.v1.FinanceService.GetJournalEntry:output_type -> finance.v1.GetJournalEntryResponse
-	15,  // 87: finance.v1.FinanceService.CreateSupplier:output_type -> finance.v1.CreateSupplierResponse
-	17,  // 88: finance.v1.FinanceService.CreateSupplierInvoice:output_type -> finance.v1.CreateSupplierInvoiceResponse
-	19,  // 89: finance.v1.FinanceService.PostSupplierInvoice:output_type -> finance.v1.PostSupplierInvoiceResponse
-	23,  // 90: finance.v1.FinanceService.CreateCustomer:output_type -> finance.v1.CreateCustomerResponse
-	25,  // 91: finance.v1.FinanceService.CreateCustomerInvoice:output_type -> finance.v1.CreateCustomerInvoiceResponse
-	27,  // 92: finance.v1.FinanceService.PostCustomerInvoice:output_type -> finance.v1.PostCustomerInvoiceResponse
-	29,  // 93: finance.v1.FinanceService.CreateReceipt:output_type -> finance.v1.CreateReceiptResponse
-	32,  // 94: finance.v1.FinanceService.PostReceipt:output_type -> finance.v1.PostReceiptResponse
-	36,  // 95: finance.v1.FinanceService.CreateFiscalYear:output_type -> finance.v1.CreateFiscalYearResponse
-	38,  // 96: finance.v1.FinanceService.CreateFiscalPeriod:output_type -> finance.v1.CreateFiscalPeriodResponse
-	40,  // 97: finance.v1.FinanceService.ClosePeriod:output_type -> finance.v1.ClosePeriodResponse
-	42,  // 98: finance.v1.FinanceService.OpenPeriod:output_type -> finance.v1.OpenPeriodResponse
-	45,  // 99: finance.v1.FinanceService.GetTrialBalance:output_type -> finance.v1.TrialBalanceResponse
-	48,  // 100: finance.v1.FinanceService.GetAgedReceivables:output_type -> finance.v1.AgedReceivablesResponse
-	51,  // 101: finance.v1.FinanceService.GetAgedPayables:output_type -> finance.v1.AgedPayablesResponse
-	54,  // 102: finance.v1.FinanceService.CreateTaxCode:output_type -> finance.v1.CreateTaxCodeResponse
-	56,  // 103: finance.v1.FinanceService.ListTaxCodes:output_type -> finance.v1.ListTaxCodesResponse
-	59,  // 104: finance.v1.FinanceService.GetTaxTransactions:output_type -> finance.v1.GetTaxTransactionsResponse
-	63,  // 105: finance.v1.FinanceService.CreateFixedAsset:output_type -> finance.v1.CreateFixedAssetResponse
-	65,  // 106: finance.v1.FinanceService.ListFixedAssets:output_type -> finance.v1.ListFixedAssetsResponse
-	67,  // 107: finance.v1.FinanceService.RunDepreciation:output_type -> finance.v1.RunDepreciationResponse
-	69,  // 108: finance.v1.FinanceService.GetDepreciationSchedule:output_type -> finance.v1.GetDepreciationScheduleResponse
-	74,  // 109: finance.v1.FinanceService.CreateBankAccount:output_type -> finance.v1.CreateBankAccountResponse
-	76,  // 110: finance.v1.FinanceService.ListBankAccounts:output_type -> finance.v1.ListBankAccountsResponse
-	78,  // 111: finance.v1.FinanceService.ImportBankStatement:output_type -> finance.v1.ImportBankStatementResponse
-	80,  // 112: finance.v1.FinanceService.AutoMatch:output_type -> finance.v1.AutoMatchResponse
-	82,  // 113: finance.v1.FinanceService.ManualMatch:output_type -> finance.v1.ManualMatchResponse
-	84,  // 114: finance.v1.FinanceService.GetUnreconciled:output_type -> finance.v1.GetUnreconciledResponse
-	87,  // 115: finance.v1.FinanceService.GetAuditTrail:output_type -> finance.v1.GetAuditTrailResponse
-	90,  // 116: finance.v1.FinanceService.CreateExchangeRate:output_type -> finance.v1.CreateExchangeRateResponse
-	92,  // 117: finance.v1.FinanceService.RunRevaluation:output_type -> finance.v1.RunRevaluationResponse
-	95,  // 118: finance.v1.FinanceService.CreateWorkflow:output_type -> finance.v1.CreateWorkflowResponse
-	97,  // 119: finance.v1.FinanceService.StartWorkflow:output_type -> finance.v1.StartWorkflowResponse
-	99,  // 120: finance.v1.FinanceService.ApproveTask:output_type -> finance.v1.ApproveTaskResponse
-	101, // 121: finance.v1.FinanceService.RejectTask:output_type -> finance.v1.RejectTaskResponse
-	105, // 122: finance.v1.FinanceService.CreatePaymentRun:output_type -> finance.v1.CreatePaymentRunResponse
-	107, // 123: finance.v1.FinanceService.ProcessPaymentRun:output_type -> finance.v1.ProcessPaymentRunResponse
-	109, // 124: finance.v1.FinanceService.ListPaymentRuns:output_type -> finance.v1.ListPaymentRunsResponse
-	80,  // [80:125] is the sub-list for method output_type
-	35,  // [35:80] is the sub-list for method input_type
-	35,  // [35:35] is the sub-list for extension type_name
-	35,  // [35:35] is the sub-list for extension extendee
-	0,   // [0:35] is the sub-list for field type_name
+	116, // 35: finance.v1.CreateLegalEntityResponse.legal_entity:type_name -> finance.v1.LegalEntity
+	116, // 36: finance.v1.GetLegalEntityResponse.legal_entity:type_name -> finance.v1.LegalEntity
+	116, // 37: finance.v1.ListLegalEntitiesResponse.legal_entities:type_name -> finance.v1.LegalEntity
+	117, // 38: finance.v1.FinanceService.CreateLegalEntity:input_type -> finance.v1.CreateLegalEntityRequest
+	119, // 39: finance.v1.FinanceService.GetLegalEntity:input_type -> finance.v1.GetLegalEntityRequest
+	121, // 40: finance.v1.FinanceService.ListLegalEntities:input_type -> finance.v1.ListLegalEntitiesRequest
+	123, // 41: finance.v1.FinanceService.SetPrimaryLegalEntity:input_type -> finance.v1.SetPrimaryLegalEntityRequest
+	110, // 42: finance.v1.FinanceService.GetIncomeStatement:input_type -> finance.v1.IncomeStatementRequest
+	113, // 43: finance.v1.FinanceService.GetBalanceSheet:input_type -> finance.v1.BalanceSheetRequest
+	1,   // 44: finance.v1.FinanceService.CreateAccount:input_type -> finance.v1.CreateAccountRequest
+	3,   // 45: finance.v1.FinanceService.ListAccounts:input_type -> finance.v1.ListAccountsRequest
+	6,   // 46: finance.v1.FinanceService.CreateJournalEntry:input_type -> finance.v1.CreateJournalEntryRequest
+	8,   // 47: finance.v1.FinanceService.PostJournalEntry:input_type -> finance.v1.PostJournalEntryRequest
+	10,  // 48: finance.v1.FinanceService.GetJournalEntry:input_type -> finance.v1.GetJournalEntryRequest
+	14,  // 49: finance.v1.FinanceService.CreateSupplier:input_type -> finance.v1.CreateSupplierRequest
+	16,  // 50: finance.v1.FinanceService.CreateSupplierInvoice:input_type -> finance.v1.CreateSupplierInvoiceRequest
+	18,  // 51: finance.v1.FinanceService.PostSupplierInvoice:input_type -> finance.v1.PostSupplierInvoiceRequest
+	22,  // 52: finance.v1.FinanceService.CreateCustomer:input_type -> finance.v1.CreateCustomerRequest
+	24,  // 53: finance.v1.FinanceService.CreateCustomerInvoice:input_type -> finance.v1.CreateCustomerInvoiceRequest
+	26,  // 54: finance.v1.FinanceService.PostCustomerInvoice:input_type -> finance.v1.PostCustomerInvoiceRequest
+	28,  // 55: finance.v1.FinanceService.CreateReceipt:input_type -> finance.v1.CreateReceiptRequest
+	31,  // 56: finance.v1.FinanceService.PostReceipt:input_type -> finance.v1.PostReceiptRequest
+	35,  // 57: finance.v1.FinanceService.CreateFiscalYear:input_type -> finance.v1.CreateFiscalYearRequest
+	37,  // 58: finance.v1.FinanceService.CreateFiscalPeriod:input_type -> finance.v1.CreateFiscalPeriodRequest
+	39,  // 59: finance.v1.FinanceService.ClosePeriod:input_type -> finance.v1.ClosePeriodRequest
+	41,  // 60: finance.v1.FinanceService.OpenPeriod:input_type -> finance.v1.OpenPeriodRequest
+	43,  // 61: finance.v1.FinanceService.GetTrialBalance:input_type -> finance.v1.TrialBalanceRequest
+	46,  // 62: finance.v1.FinanceService.GetAgedReceivables:input_type -> finance.v1.AgedReceivablesRequest
+	49,  // 63: finance.v1.FinanceService.GetAgedPayables:input_type -> finance.v1.AgedPayablesRequest
+	53,  // 64: finance.v1.FinanceService.CreateTaxCode:input_type -> finance.v1.CreateTaxCodeRequest
+	55,  // 65: finance.v1.FinanceService.ListTaxCodes:input_type -> finance.v1.ListTaxCodesRequest
+	58,  // 66: finance.v1.FinanceService.GetTaxTransactions:input_type -> finance.v1.GetTaxTransactionsRequest
+	62,  // 67: finance.v1.FinanceService.CreateFixedAsset:input_type -> finance.v1.CreateFixedAssetRequest
+	64,  // 68: finance.v1.FinanceService.ListFixedAssets:input_type -> finance.v1.ListFixedAssetsRequest
+	66,  // 69: finance.v1.FinanceService.RunDepreciation:input_type -> finance.v1.RunDepreciationRequest
+	68,  // 70: finance.v1.FinanceService.GetDepreciationSchedule:input_type -> finance.v1.GetDepreciationScheduleRequest
+	73,  // 71: finance.v1.FinanceService.CreateBankAccount:input_type -> finance.v1.CreateBankAccountRequest
+	75,  // 72: finance.v1.FinanceService.ListBankAccounts:input_type -> finance.v1.ListBankAccountsRequest
+	77,  // 73: finance.v1.FinanceService.ImportBankStatement:input_type -> finance.v1.ImportBankStatementRequest
+	79,  // 74: finance.v1.FinanceService.AutoMatch:input_type -> finance.v1.AutoMatchRequest
+	81,  // 75: finance.v1.FinanceService.ManualMatch:input_type -> finance.v1.ManualMatchRequest
+	83,  // 76: finance.v1.FinanceService.GetUnreconciled:input_type -> finance.v1.GetUnreconciledRequest
+	86,  // 77: finance.v1.FinanceService.GetAuditTrail:input_type -> finance.v1.GetAuditTrailRequest
+	89,  // 78: finance.v1.FinanceService.CreateExchangeRate:input_type -> finance.v1.CreateExchangeRateRequest
+	91,  // 79: finance.v1.FinanceService.RunRevaluation:input_type -> finance.v1.RunRevaluationRequest
+	94,  // 80: finance.v1.FinanceService.CreateWorkflow:input_type -> finance.v1.CreateWorkflowRequest
+	96,  // 81: finance.v1.FinanceService.StartWorkflow:input_type -> finance.v1.StartWorkflowRequest
+	98,  // 82: finance.v1.FinanceService.ApproveTask:input_type -> finance.v1.ApproveTaskRequest
+	100, // 83: finance.v1.FinanceService.RejectTask:input_type -> finance.v1.RejectTaskRequest
+	104, // 84: finance.v1.FinanceService.CreatePaymentRun:input_type -> finance.v1.CreatePaymentRunRequest
+	106, // 85: finance.v1.FinanceService.ProcessPaymentRun:input_type -> finance.v1.ProcessPaymentRunRequest
+	108, // 86: finance.v1.FinanceService.ListPaymentRuns:input_type -> finance.v1.ListPaymentRunsRequest
+	118, // 87: finance.v1.FinanceService.CreateLegalEntity:output_type -> finance.v1.CreateLegalEntityResponse
+	120, // 88: finance.v1.FinanceService.GetLegalEntity:output_type -> finance.v1.GetLegalEntityResponse
+	122, // 89: finance.v1.FinanceService.ListLegalEntities:output_type -> finance.v1.ListLegalEntitiesResponse
+	124, // 90: finance.v1.FinanceService.SetPrimaryLegalEntity:output_type -> finance.v1.SetPrimaryLegalEntityResponse
+	112, // 91: finance.v1.FinanceService.GetIncomeStatement:output_type -> finance.v1.IncomeStatementResponse
+	115, // 92: finance.v1.FinanceService.GetBalanceSheet:output_type -> finance.v1.BalanceSheetResponse
+	2,   // 93: finance.v1.FinanceService.CreateAccount:output_type -> finance.v1.CreateAccountResponse
+	4,   // 94: finance.v1.FinanceService.ListAccounts:output_type -> finance.v1.ListAccountsResponse
+	7,   // 95: finance.v1.FinanceService.CreateJournalEntry:output_type -> finance.v1.CreateJournalEntryResponse
+	9,   // 96: finance.v1.FinanceService.PostJournalEntry:output_type -> finance.v1.PostJournalEntryResponse
+	11,  // 97: finance.v1.FinanceService.GetJournalEntry:output_type -> finance.v1.GetJournalEntryResponse
+	15,  // 98: finance.v1.FinanceService.CreateSupplier:output_type -> finance.v1.CreateSupplierResponse
+	17,  // 99: finance.v1.FinanceService.CreateSupplierInvoice:output_type -> finance.v1.CreateSupplierInvoiceResponse
+	19,  // 100: finance.v1.FinanceService.PostSupplierInvoice:output_type -> finance.v1.PostSupplierInvoiceResponse
+	23,  // 101: finance.v1.FinanceService.CreateCustomer:output_type -> finance.v1.CreateCustomerResponse
+	25,  // 102: finance.v1.FinanceService.CreateCustomerInvoice:output_type -> finance.v1.CreateCustomerInvoiceResponse
+	27,  // 103: finance.v1.FinanceService.PostCustomerInvoice:output_type -> finance.v1.PostCustomerInvoiceResponse
+	29,  // 104: finance.v1.FinanceService.CreateReceipt:output_type -> finance.v1.CreateReceiptResponse
+	32,  // 105: finance.v1.FinanceService.PostReceipt:output_type -> finance.v1.PostReceiptResponse
+	36,  // 106: finance.v1.FinanceService.CreateFiscalYear:output_type -> finance.v1.CreateFiscalYearResponse
+	38,  // 107: finance.v1.FinanceService.CreateFiscalPeriod:output_type -> finance.v1.CreateFiscalPeriodResponse
+	40,  // 108: finance.v1.FinanceService.ClosePeriod:output_type -> finance.v1.ClosePeriodResponse
+	42,  // 109: finance.v1.FinanceService.OpenPeriod:output_type -> finance.v1.OpenPeriodResponse
+	45,  // 110: finance.v1.FinanceService.GetTrialBalance:output_type -> finance.v1.TrialBalanceResponse
+	48,  // 111: finance.v1.FinanceService.GetAgedReceivables:output_type -> finance.v1.AgedReceivablesResponse
+	51,  // 112: finance.v1.FinanceService.GetAgedPayables:output_type -> finance.v1.AgedPayablesResponse
+	54,  // 113: finance.v1.FinanceService.CreateTaxCode:output_type -> finance.v1.CreateTaxCodeResponse
+	56,  // 114: finance.v1.FinanceService.ListTaxCodes:output_type -> finance.v1.ListTaxCodesResponse
+	59,  // 115: finance.v1.FinanceService.GetTaxTransactions:output_type -> finance.v1.GetTaxTransactionsResponse
+	63,  // 116: finance.v1.FinanceService.CreateFixedAsset:output_type -> finance.v1.CreateFixedAssetResponse
+	65,  // 117: finance.v1.FinanceService.ListFixedAssets:output_type -> finance.v1.ListFixedAssetsResponse
+	67,  // 118: finance.v1.FinanceService.RunDepreciation:output_type -> finance.v1.RunDepreciationResponse
+	69,  // 119: finance.v1.FinanceService.GetDepreciationSchedule:output_type -> finance.v1.GetDepreciationScheduleResponse
+	74,  // 120: finance.v1.FinanceService.CreateBankAccount:output_type -> finance.v1.CreateBankAccountResponse
+	76,  // 121: finance.v1.FinanceService.ListBankAccounts:output_type -> finance.v1.ListBankAccountsResponse
+	78,  // 122: finance.v1.FinanceService.ImportBankStatement:output_type -> finance.v1.ImportBankStatementResponse
+	80,  // 123: finance.v1.FinanceService.AutoMatch:output_type -> finance.v1.AutoMatchResponse
+	82,  // 124: finance.v1.FinanceService.ManualMatch:output_type -> finance.v1.ManualMatchResponse
+	84,  // 125: finance.v1.FinanceService.GetUnreconciled:output_type -> finance.v1.GetUnreconciledResponse
+	87,  // 126: finance.v1.FinanceService.GetAuditTrail:output_type -> finance.v1.GetAuditTrailResponse
+	90,  // 127: finance.v1.FinanceService.CreateExchangeRate:output_type -> finance.v1.CreateExchangeRateResponse
+	92,  // 128: finance.v1.FinanceService.RunRevaluation:output_type -> finance.v1.RunRevaluationResponse
+	95,  // 129: finance.v1.FinanceService.CreateWorkflow:output_type -> finance.v1.CreateWorkflowResponse
+	97,  // 130: finance.v1.FinanceService.StartWorkflow:output_type -> finance.v1.StartWorkflowResponse
+	99,  // 131: finance.v1.FinanceService.ApproveTask:output_type -> finance.v1.ApproveTaskResponse
+	101, // 132: finance.v1.FinanceService.RejectTask:output_type -> finance.v1.RejectTaskResponse
+	105, // 133: finance.v1.FinanceService.CreatePaymentRun:output_type -> finance.v1.CreatePaymentRunResponse
+	107, // 134: finance.v1.FinanceService.ProcessPaymentRun:output_type -> finance.v1.ProcessPaymentRunResponse
+	109, // 135: finance.v1.FinanceService.ListPaymentRuns:output_type -> finance.v1.ListPaymentRunsResponse
+	87,  // [87:136] is the sub-list for method output_type
+	38,  // [38:87] is the sub-list for method input_type
+	38,  // [38:38] is the sub-list for extension type_name
+	38,  // [38:38] is the sub-list for extension extendee
+	0,   // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_finance_proto_init() }
@@ -7952,7 +8487,7 @@ func file_finance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_proto_rawDesc), len(file_finance_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   116,
+			NumMessages:   125,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
