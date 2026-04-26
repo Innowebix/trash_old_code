@@ -144,6 +144,15 @@ func (s *FinanceServer) CreateJournalEntry(ctx context.Context, req *financev1.C
 		return nil, status.Error(codes.Internal, "failed to commit entry")
 	}
 
+	// Auto-start workflow if a definition exists for journal_entry
+	var wfDefID string
+	if err := s.DB.QueryRowContext(ctx, `SELECT id FROM workflow_definitions WHERE (tenant_id = $1 OR tenant_id IS NULL) AND entity_type = 'journal_entry' AND is_active = true LIMIT 1`, tenantID).Scan(&wfDefID); err == nil {
+		var wfInstID string
+		if err := s.DB.QueryRowContext(ctx, `INSERT INTO workflow_instances (definition_id, tenant_id, entity_type, entity_id, current_stage, state) VALUES ($1, $2, 'journal_entry', $3, 'Submitted', '{}') RETURNING id`, wfDefID, tenantID, entryID).Scan(&wfInstID); err == nil {
+			s.DB.ExecContext(ctx, `INSERT INTO workflow_tasks (instance_id, tenant_id, task_type, status) VALUES ($1, $2, 'approval', 'pending')`, wfInstID, tenantID)
+		}
+	}
+
 	return &financev1.CreateJournalEntryResponse{
 		EntryId:     entryID,
 		EntryNumber: fmt.Sprintf("%d", entryNumber),
