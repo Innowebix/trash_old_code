@@ -13,13 +13,11 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// ---------- Fixed Assets ----------
 func (s *FinanceServer) CreateFixedAsset(ctx context.Context, req *financev1.CreateFixedAssetRequest) (*financev1.CreateFixedAssetResponse, error) {
 	tenantID := auth.GetTenantID(ctx)
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
-
 	var asset financev1.FixedAsset
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO fixed_assets (tenant_id, asset_code, asset_name, purchase_date, purchase_cost, salvage_value, useful_life_months, depreciation_method, current_book_value)
@@ -99,11 +97,21 @@ func (s *FinanceServer) RunDepreciation(ctx context.Context, req *financev1.RunD
 		costRat, _ := new(big.Rat).SetString(a.cost)
 		salvageRat, _ := new(big.Rat).SetString(a.salvage)
 		lifeMonthsInt, _ := strconv.Atoi(a.lifeMonths)
-		lifeMonthsRat := new(big.Rat).SetInt64(int64(lifeMonthsInt))
 		bookValueRat, _ := new(big.Rat).SetString(a.bookValue)
 
-		deprAmount := new(big.Rat).Sub(costRat, salvageRat)
-		deprAmount = deprAmount.Quo(deprAmount, lifeMonthsRat)
+		var deprAmount *big.Rat
+
+		if a.method == "StraightLine" {
+			deprAmount = new(big.Rat).Sub(costRat, salvageRat)
+			deprAmount.Quo(deprAmount, big.NewRat(int64(lifeMonthsInt), 1))
+		} else if a.method == "DecliningBalance" {
+			// Depreciation rate = 2 / useful life in months (double declining)
+			rate := new(big.Rat).Quo(big.NewRat(2, 1), big.NewRat(int64(lifeMonthsInt), 1))
+			deprAmount = new(big.Rat).Mul(bookValueRat, rate)
+		} else {
+			deprAmount = new(big.Rat).Sub(costRat, salvageRat)
+			deprAmount.Quo(deprAmount, big.NewRat(int64(lifeMonthsInt), 1))
+		}
 
 		remainingAfterDepr := new(big.Rat).Sub(bookValueRat, deprAmount)
 		if remainingAfterDepr.Cmp(salvageRat) < 0 {

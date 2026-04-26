@@ -5,6 +5,18 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc CreateEliminationRule(CreateEliminationRuleRequest) returns (CreateEliminationRuleResponse);
+  rpc RunEliminations(RunEliminationsRequest) returns (RunEliminationsResponse);
+  rpc GetCustomerStatement(CustomerStatementRequest) returns (CustomerStatementResponse);
+  rpc GetSourceDocument(SourceDocumentRequest) returns (SourceDocumentResponse);
+  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
+  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
+  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
+  rpc GetBudgetVsActual(BudgetVsActualRequest) returns (BudgetVsActualResponse);
+  rpc CreateSuspenseEntry(CreateSuspenseEntryRequest) returns (CreateSuspenseEntryResponse);
+  rpc CorrectEntry(CorrectEntryRequest) returns (CorrectEntryResponse);
+  rpc CreateRecurringJournal(CreateRecurringJournalRequest) returns (CreateRecurringJournalResponse);
+  rpc ReverseJournalEntry(ReverseJournalEntryRequest) returns (ReverseJournalEntryResponse);
   rpc GetCashFlowStatement(CashFlowStatementRequest) returns (CashFlowStatementResponse);
   rpc CreateLegalEntity(CreateLegalEntityRequest) returns (CreateLegalEntityResponse);
   rpc GetLegalEntity(GetLegalEntityRequest) returns (GetLegalEntityResponse);
@@ -329,4 +341,174 @@ message CashFlowStatementRequest {
 message CashFlowStatementResponse {
   repeated CashFlowLine lines = 1;
   string net_cash_flow = 2;
+}
+
+message CreateRecurringJournalRequest {
+  string entry_date = 1;
+  string reference = 2;
+  string description = 3;
+  string source_type = 4;
+  repeated JournalEntryLine lines = 5;
+  string frequency = 6;
+  string end_date = 7;
+}
+
+message CreateRecurringJournalResponse {
+  string entry_id = 1;
+  string entry_number = 2;
+}
+
+message ReverseJournalEntryRequest {
+  string entry_id = 1;
+  string reversal_date = 2;
+}
+
+message ReverseJournalEntryResponse {
+  string reversal_entry_id = 1;
+}
+
+message CreateSuspenseEntryRequest {
+  string entry_date = 1;
+  string description = 2;
+  repeated JournalEntryLine lines = 3;
+}
+
+message CreateSuspenseEntryResponse {
+  string suspense_entry_id = 1;
+}
+
+message CorrectEntryRequest {
+  string original_entry_id = 1;
+  string correction_date = 2;
+  repeated JournalEntryLine correction_lines = 3;
+}
+
+message CorrectEntryResponse {
+  string correction_entry_id = 1;
+}
+
+message BudgetLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  repeated string period_amounts = 4;  // 12 elements
+}
+
+message CreateBudgetRequest {
+  string name = 1;
+  int32 fiscal_year = 2;
+  string budget_type = 3;
+  repeated BudgetLine lines = 4;
+}
+
+message CreateBudgetResponse { string budget_id = 1; }
+
+message BudgetVsActualRequest {
+  string budget_id = 1;
+  int32 period_number = 2;
+}
+
+message BudgetVsActualLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  string budget_amount = 4;
+  string actual_amount = 5;
+  string variance = 6;
+}
+
+message BudgetVsActualResponse {
+  repeated BudgetVsActualLine lines = 1;
+}
+
+message BudgetLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  repeated string period_amounts = 4;  // 12 elements
+}
+
+message CreateBudgetRequest {
+  string name = 1;
+  int32 fiscal_year = 2;
+  string budget_type = 3;
+  repeated BudgetLine lines = 4;
+}
+
+message CreateBudgetResponse { string budget_id = 1; }
+
+message BudgetVsActualRequest {
+  string budget_id = 1;
+  int32 period_number = 2;
+}
+
+message BudgetVsActualLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  string budget_amount = 4;
+  string actual_amount = 5;
+  string variance = 6;
+}
+
+message BudgetVsActualResponse {
+  repeated BudgetVsActualLine lines = 1;
+}
+
+message SourceDocumentRequest {
+  string journal_entry_id = 1;
+}
+
+message SourceDocumentResponse {
+  string document_type = 1;
+  string document_id = 2;
+  string reference = 3;
+  string description = 4;
+  string amount = 5;
+  string date = 6;
+  repeated JournalEntryLine lines = 7;
+}
+
+message CustomerStatementRequest {
+  string customer_id = 1;
+  string as_of_date = 2;
+}
+
+message CustomerStatementLine {
+  string date = 1;
+  string document_type = 2;
+  string reference = 3;
+  string debit = 4;
+  string credit = 5;
+  string balance = 6;
+}
+
+message CustomerStatementResponse {
+  string customer_name = 1;
+  repeated CustomerStatementLine lines = 2;
+  string total_outstanding = 3;
+}
+
+message EliminationRule {
+  string id = 1;
+  string intercompany_account_id = 2;
+  string counterparty_legal_entity = 3;
+  string elimination_account_id = 4;
+}
+
+message CreateEliminationRuleRequest {
+  string intercompany_account_id = 1;
+  string counterparty_legal_entity = 2;
+  string elimination_account_id = 3;
+}
+
+message CreateEliminationRuleResponse { EliminationRule rule = 1; }
+
+message RunEliminationsRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message RunEliminationsResponse {
+  string journal_entry_id = 1;
 }
