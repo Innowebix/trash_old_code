@@ -1221,7 +1221,10 @@ func (s *FinanceServer) GetAgedPayables(ctx context.Context, req *financev1.Aged
 		FROM suppliers s
 		INNER JOIN supplier_invoices si ON s.id = si.supplier_id
 		LEFT JOIN LATERAL (
-			SELECT 0 AS total_paid
+			SELECT COALESCE(SUM(pbl.amount_paid), 0) AS total_paid
+			FROM payment_batch_lines pbl
+			JOIN payment_batches pb ON pbl.batch_id = pb.id
+			WHERE pbl.invoice_id = si.id AND pb.status = 'Processed'
 		) alloc_paid ON true
 		WHERE s.tenant_id = $1
 			AND si.status IN ('Approved', 'Partially Paid')
