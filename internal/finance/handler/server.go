@@ -32,6 +32,7 @@ func (s *FinanceServer) CreateAccount(ctx context.Context, req *financev1.Create
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	var parentID *string
 	if req.ParentAccountId != "" {
@@ -61,6 +62,7 @@ func (s *FinanceServer) ListAccounts(ctx context.Context, req *financev1.ListAcc
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT id, tenant_id, account_code, account_name, account_type, normal_balance, COALESCE(parent_account_id::text, ''), is_control_account, is_closing_account, is_active
 		 FROM chart_of_accounts WHERE tenant_id = $1`, tenantID)
@@ -86,6 +88,7 @@ func (s *FinanceServer) CreateJournalEntry(ctx context.Context, req *financev1.C
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	entryDate, _ := time.Parse("2006-01-02", req.EntryDate)
 	var periodID string
@@ -156,6 +159,7 @@ func (s *FinanceServer) PostJournalEntry(ctx context.Context, req *financev1.Pos
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -198,6 +202,7 @@ func (s *FinanceServer) PostJournalEntry(ctx context.Context, req *financev1.Pos
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
 
+	s.logAudit(ctx, tx, "journal_entry", req.EntryId, "POSTED", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -210,6 +215,7 @@ func (s *FinanceServer) GetJournalEntry(ctx context.Context, req *financev1.GetJ
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	var response financev1.GetJournalEntryResponse
 	err := s.DB.QueryRowContext(ctx,
@@ -239,6 +245,7 @@ func (s *FinanceServer) CreateSupplier(ctx context.Context, req *financev1.Creat
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	currency := req.CurrencyCode
 	if currency == "" {
@@ -267,6 +274,7 @@ func (s *FinanceServer) CreateSupplierInvoice(ctx context.Context, req *financev
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -330,6 +338,7 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -506,6 +515,7 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to link journal entry")
 	}
 
+	s.logAudit(ctx, tx, "supplier_invoice", req.InvoiceId, "APPROVED", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -519,6 +529,7 @@ func (s *FinanceServer) CreateCustomer(ctx context.Context, req *financev1.Creat
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	currency := req.CurrencyCode
 	if currency == "" {
 		currency = "USD"
@@ -545,6 +556,7 @@ func (s *FinanceServer) CreateCustomerInvoice(ctx context.Context, req *financev
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	// Credit limit check
 	var creditLimit, currentExposure float64
@@ -622,6 +634,7 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to begin transaction")
@@ -780,6 +793,7 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to link journal entry")
 	}
 
+	s.logAudit(ctx, tx, "customer_invoice", req.InvoiceId, "SENT", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -793,6 +807,7 @@ func (s *FinanceServer) CreateReceipt(ctx context.Context, req *financev1.Create
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	var receiptNumber int64
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
@@ -820,6 +835,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to begin transaction")
@@ -957,6 +973,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
 
+	s.logAudit(ctx, tx, "receipt", req.ReceiptId, "ALLOCATED", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
@@ -970,6 +987,7 @@ func (s *FinanceServer) CreateFiscalYear(ctx context.Context, req *financev1.Cre
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	var fy financev1.FiscalYear
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO fiscal_years (tenant_id, year, start_date, end_date, status)
@@ -991,6 +1009,7 @@ func (s *FinanceServer) CreateFiscalPeriod(ctx context.Context, req *financev1.C
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	var fp financev1.FiscalPeriod
 	err := s.DB.QueryRowContext(ctx,
 		`INSERT INTO fiscal_periods (fiscal_year_id, period_number, start_date, end_date, is_open)
@@ -1012,6 +1031,7 @@ func (s *FinanceServer) ClosePeriod(ctx context.Context, req *financev1.ClosePer
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	tag, err := s.DB.ExecContext(ctx,
 		`UPDATE fiscal_periods SET is_open = false WHERE id = $1 AND fiscal_year_id IN (SELECT id FROM fiscal_years WHERE tenant_id = $2)`,
 		req.PeriodId, tenantID)
@@ -1030,6 +1050,7 @@ func (s *FinanceServer) OpenPeriod(ctx context.Context, req *financev1.OpenPerio
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	tag, err := s.DB.ExecContext(ctx,
 		`UPDATE fiscal_periods SET is_open = true WHERE id = $1 AND fiscal_year_id IN (SELECT id FROM fiscal_years WHERE tenant_id = $2)`,
 		req.PeriodId, tenantID)
@@ -1049,6 +1070,7 @@ func (s *FinanceServer) GetTrialBalance(ctx context.Context, req *financev1.Tria
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT
 			coa.id, coa.account_code, coa.account_name,
@@ -1106,6 +1128,7 @@ func (s *FinanceServer) GetAgedReceivables(ctx context.Context, req *financev1.A
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	asOfDate := time.Now().Format("2006-01-02")
 	if req.AsOfDate != "" {
@@ -1175,6 +1198,7 @@ func (s *FinanceServer) GetAgedPayables(ctx context.Context, req *financev1.Aged
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+	s.setAuditUser(ctx)
 
 	asOfDate := time.Now().Format("2006-01-02")
 	if req.AsOfDate != "" {
@@ -1270,4 +1294,28 @@ func (s *FinanceServer) publishEvent(tx *sql.Tx, aggregateID string, aggregateTy
 		 VALUES ($1, $2, $3, $4)`,
 		aggregateID, aggregateType, eventType, payloadJSON)
 	return err
+}
+
+// logAudit inserts an explicit audit trail entry with the authenticated user.
+func (s *FinanceServer) logAudit(ctx context.Context, tx *sql.Tx, entityType string, entityID string, action string, oldValue, newValue interface{}) {
+	userID := auth.GetUserID(ctx)
+	if userID == "" {
+		userID = "00000000-0000-0000-0000-000000000000" // system fallback
+	}
+	newJSON := "{}"
+	if newValue != nil {
+		if b, err := json.Marshal(newValue); err == nil {
+			newJSON = string(b)
+		}
+	}
+	oldJSON := "{}"
+	if oldValue != nil {
+		if b, err := json.Marshal(oldValue); err == nil {
+			oldJSON = string(b)
+		}
+	}
+	_, _ = tx.ExecContext(ctx,
+		`INSERT INTO audit_log (tenant_id, entity_type, entity_id, action, changed_by, old_value, new_value, occurred_at)
+		 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, now())`,
+		auth.GetTenantID(ctx), entityType, entityID, action, userID, oldJSON, newJSON)
 }
