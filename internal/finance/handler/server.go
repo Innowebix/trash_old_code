@@ -170,6 +170,9 @@ func (s *FinanceServer) PostJournalEntry(ctx context.Context, req *financev1.Pos
 	if err != nil {
 		return nil, status.Error(codes.NotFound, "entry not found")
 	}
+	if err := s.checkWorkflowApproved(ctx, tenantID, req.EntryId, "journal_entry"); err != nil {
+		return nil, err
+	}
 	if entryStatus != "Draft" {
 		return nil, status.Error(codes.FailedPrecondition, "entry is not in Draft status")
 	}
@@ -341,6 +344,12 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		req.InvoiceId, tenantID).Scan(&supplierID, &invStatus, &totalAmountStr)
 	if err != nil {
 		return nil, status.Error(codes.NotFound, "invoice not found")
+	}
+	if err := s.checkWorkflowApproved(ctx, tenantID, req.InvoiceId, "supplier_invoice"); err != nil {
+		return nil, err
+	}
+	if err := s.checkWorkflowApproved(ctx, tenantID, req.InvoiceId, "customer_invoice"); err != nil {
+		return nil, err
 	}
 	if invStatus != "Draft" {
 		return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
@@ -527,6 +536,24 @@ func (s *FinanceServer) CreateCustomerInvoice(ctx context.Context, req *financev
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+
+	// Credit limit check
+	var creditLimit, currentExposure float64
+	_ = s.DB.QueryRowContext(ctx, 
+		`SELECT COALESCE(credit_limit, 0) FROM customers WHERE id = $1 AND tenant_id = $2`,
+		req.CustomerId, tenantID).Scan(&creditLimit)
+	_ = s.DB.QueryRowContext(ctx,
+		`SELECT COALESCE(SUM(total_amount), 0) FROM customer_invoices 
+		 WHERE customer_id = $1 AND status IN ('Sent', 'Partially Paid') AND tenant_id = $2`,
+		req.CustomerId, tenantID).Scan(&currentExposure)
+	
+	totalAmt, _ := strconv.ParseFloat(req.TotalAmount, 64)
+	if creditLimit > 0 && (currentExposure + totalAmt) > creditLimit {
+		return nil, status.Error(codes.FailedPrecondition, 
+			fmt.Sprintf("credit limit of %.2f exceeded for customer (limit: %.2f, current exposure: %.2f)", 
+			creditLimit, creditLimit, currentExposure))
+	}
+
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to begin transaction")
@@ -788,6 +815,9 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		req.ReceiptId, tenantID).Scan(&customerID, &receiptAmount, &receiptStatus)
 	if err != nil {
 		return nil, status.Error(codes.NotFound, "receipt not found")
+	}
+	if err := s.checkWorkflowApproved(ctx, tenantID, req.ReceiptId, "receipt"); err != nil {
+		return nil, err
 	}
 	if receiptStatus != "Unallocated" && receiptStatus != "Partially Allocated" {
 		return nil, status.Error(codes.FailedPrecondition, "receipt already fully allocated")
