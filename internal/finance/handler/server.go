@@ -379,17 +379,35 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	}
 	netRat, _ := new(big.Rat).SetString(netAmountStr)
 
-	taxInfo, _ := s.determineTax(ctx, tenantID)
-	taxRat := new(big.Rat).SetInt64(0)
-	if taxInfo != nil && taxInfo.TaxRate != "" {
-		taxRateRat, _ := new(big.Rat).SetString(taxInfo.TaxRate)
-		taxRat.Mul(netRat, taxRateRat)
+	taxInfos, _ := s.determineTax(ctx, tenantID)
+	totalTaxRat := new(big.Rat)
+	taxLines := make([]struct {
+		accountID string
+		amount    string
+	}, 0)
+	for _, ti := range taxInfos {
+		taxRateRat, _ := new(big.Rat).SetString(ti.TaxRate)
+		taxRat := new(big.Rat).Mul(netRat, taxRateRat)
 		taxRat.Quo(taxRat, big.NewRat(100, 1))
+		totalTaxRat.Add(totalTaxRat, taxRat)
+		taxStr := ratToDecimalString(taxRat)
+		var taxDebitAccountID string
+		if ti.IsRecoverable {
+			_ = tx.QueryRowContext(ctx,
+				`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
+				tenantID).Scan(&taxDebitAccountID)
+		}
+		if taxDebitAccountID == "" {
+			taxDebitAccountID = ti.TaxAccountID
+		}
+		taxLines = append(taxLines, struct {
+			accountID string
+			amount    string
+		}{taxDebitAccountID, taxStr})
 	}
 
-	grossRat := new(big.Rat).Add(netRat, taxRat)
+	grossRat := new(big.Rat).Add(netRat, totalTaxRat)
 	grossAmount := ratToDecimalString(grossRat)
-	taxStr := ratToDecimalString(taxRat)
 
 	entryDate := time.Now().Format("2006-01-02")
 	var entryNumber int64
@@ -443,21 +461,12 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert expense debit lines")
 	}
 
-	// Debit tax
-	if taxRat.Sign() > 0 && taxInfo != nil {
-		var taxDebitAccountID string
-		if taxInfo.IsRecoverable {
-			_ = tx.QueryRowContext(ctx,
-				`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
-				tenantID).Scan(&taxDebitAccountID)
-		}
-		if taxDebitAccountID == "" {
-			taxDebitAccountID = taxInfo.TaxAccountID
-		}
+	// Debit tax lines (multi‑tax)
+	for _, tl := range taxLines {
 		_, _ = tx.ExecContext(ctx,
 			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 			 VALUES ($1, $2, $3, 0, 'Input tax')`,
-			journalID, taxDebitAccountID, taxStr)
+			journalID, tl.accountID, tl.amount)
 	}
 
 	// Balance check
@@ -655,17 +664,26 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	}
 	netRat, _ := new(big.Rat).SetString(netAmountStr)
 
-	taxInfo, _ := s.determineTax(ctx, tenantID)
-	taxRat := new(big.Rat).SetInt64(0)
-	if taxInfo != nil && taxInfo.TaxRate != "" {
-		taxRateRat, _ := new(big.Rat).SetString(taxInfo.TaxRate)
-		taxRat.Mul(netRat, taxRateRat)
+	taxInfos, _ := s.determineTax(ctx, tenantID)
+	totalTaxRat := new(big.Rat)
+	taxLines := make([]struct {
+		accountID string
+		amount    string
+	}, 0)
+	for _, ti := range taxInfos {
+		taxRateRat, _ := new(big.Rat).SetString(ti.TaxRate)
+		taxRat := new(big.Rat).Mul(netRat, taxRateRat)
 		taxRat.Quo(taxRat, big.NewRat(100, 1))
+		totalTaxRat.Add(totalTaxRat, taxRat)
+		taxStr := ratToDecimalString(taxRat)
+		taxLines = append(taxLines, struct {
+			accountID string
+			amount    string
+		}{ti.TaxAccountID, taxStr})
 	}
 
-	grossRat := new(big.Rat).Add(netRat, taxRat)
+	grossRat := new(big.Rat).Add(netRat, totalTaxRat)
 	grossAmount := ratToDecimalString(grossRat)
-	taxStr := ratToDecimalString(taxRat)
 
 	entryDate := time.Now().Format("2006-01-02")
 	var entryNumber int64
@@ -718,12 +736,12 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to insert revenue credit lines")
 	}
 
-	// Credit tax payable
-	if taxRat.Sign() > 0 && taxInfo != nil {
+	// Credit tax payable (multi‑tax)
+	for _, tl := range taxLines {
 		_, _ = tx.ExecContext(ctx,
 			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 			 VALUES ($1, $2, 0, $3, 'Output tax')`,
-			journalID, taxInfo.TaxAccountID, taxStr)
+			journalID, tl.accountID, tl.amount)
 	}
 
 	// Balance check
