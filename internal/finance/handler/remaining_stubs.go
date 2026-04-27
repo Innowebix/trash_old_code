@@ -17,9 +17,6 @@ func (s *FinanceServer) GetReconciliationReport(ctx context.Context, req *financ
 	return &financev1.GetReconciliationReportResponse{Report: &financev1.ReconciliationReport{}}, nil
 }
 
-func (s *FinanceServer) ExportPaymentFile(ctx context.Context, req *financev1.ExportPaymentFileRequest) (*financev1.ExportPaymentFileResponse, error) {
-	return &financev1.ExportPaymentFileResponse{FileContent: "ACH file placeholder"}, nil
-}
 
 func (s *FinanceServer) ExportChartOfAccounts(ctx context.Context, req *financev1.ExportChartOfAccountsRequest) (*financev1.ExportChartOfAccountsResponse, error) {
 	tenantID := auth.GetTenantID(ctx)
