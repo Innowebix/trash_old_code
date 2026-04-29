@@ -5,6 +5,8 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GetComparativeIncomeStatement(ComparativeIncomeStatementRequest) returns (ComparativeIncomeStatementResponse);
+  rpc GetComparativeBalanceSheet(ComparativeBalanceSheetRequest) returns (ComparativeBalanceSheetResponse);
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
   rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
   rpc ExportChartOfAccounts(ExportChartOfAccountsRequest) returns (ExportChartOfAccountsResponse);
@@ -309,3 +311,59 @@ message CreatePaymentTermRequest { string term_name = 1; int32 due_days = 2; int
 message CreatePaymentTermResponse { PaymentTerm payment_term = 1; }
 message ListPaymentTermsRequest {}
 message ListPaymentTermsResponse { repeated PaymentTerm payment_terms = 1; }
+
+// Comparative Financial Statements
+message ComparativeIncomeStatementRequest {
+  string fiscal_year_id = 1;       // current period
+  int32 period_number = 2;
+  string prior_fiscal_year_id = 3; // optional comparison period
+  int32 prior_period_number = 4;
+}
+
+message ComparativeIncomeStatementLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  string current_amount = 4;
+  string prior_amount = 5;
+  string variance = 6;
+}
+
+message ComparativeIncomeStatementResponse {
+  repeated ComparativeIncomeStatementLine revenue_lines = 1;
+  string total_revenue_current = 2;
+  string total_revenue_prior = 3;
+  repeated ComparativeIncomeStatementLine expense_lines = 4;
+  string total_expenses_current = 5;
+  string total_expenses_prior = 6;
+  string net_income_current = 7;
+  string net_income_prior = 8;
+}
+
+message ComparativeBalanceSheetRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+  string prior_fiscal_year_id = 3;
+  int32 prior_period_number = 4;
+}
+
+message ComparativeBalanceSheetLine {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  string current_amount = 4;
+  string prior_amount = 5;
+  string variance = 6;
+}
+
+message ComparativeBalanceSheetResponse {
+  repeated ComparativeBalanceSheetLine asset_lines = 1;
+  string total_assets_current = 2;
+  string total_assets_prior = 3;
+  repeated ComparativeBalanceSheetLine liability_lines = 4;
+  string total_liabilities_current = 5;
+  string total_liabilities_prior = 6;
+  repeated ComparativeBalanceSheetLine equity_lines = 7;
+  string total_equity_current = 8;
+  string total_equity_prior = 9;
+}

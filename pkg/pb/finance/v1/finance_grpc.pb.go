@@ -19,84 +19,88 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	FinanceService_CreateAccount_FullMethodName           = "/finance.v1.FinanceService/CreateAccount"
-	FinanceService_ListAccounts_FullMethodName            = "/finance.v1.FinanceService/ListAccounts"
-	FinanceService_ExportChartOfAccounts_FullMethodName   = "/finance.v1.FinanceService/ExportChartOfAccounts"
-	FinanceService_ImportChartOfAccounts_FullMethodName   = "/finance.v1.FinanceService/ImportChartOfAccounts"
-	FinanceService_CreateJournalEntry_FullMethodName      = "/finance.v1.FinanceService/CreateJournalEntry"
-	FinanceService_PostJournalEntry_FullMethodName        = "/finance.v1.FinanceService/PostJournalEntry"
-	FinanceService_GetJournalEntry_FullMethodName         = "/finance.v1.FinanceService/GetJournalEntry"
-	FinanceService_CreateRecurringJournal_FullMethodName  = "/finance.v1.FinanceService/CreateRecurringJournal"
-	FinanceService_ReverseJournalEntry_FullMethodName     = "/finance.v1.FinanceService/ReverseJournalEntry"
-	FinanceService_CreateSuspenseEntry_FullMethodName     = "/finance.v1.FinanceService/CreateSuspenseEntry"
-	FinanceService_CorrectEntry_FullMethodName            = "/finance.v1.FinanceService/CorrectEntry"
-	FinanceService_CreateSupplier_FullMethodName          = "/finance.v1.FinanceService/CreateSupplier"
-	FinanceService_CreateSupplierInvoice_FullMethodName   = "/finance.v1.FinanceService/CreateSupplierInvoice"
-	FinanceService_PostSupplierInvoice_FullMethodName     = "/finance.v1.FinanceService/PostSupplierInvoice"
-	FinanceService_CreateCustomer_FullMethodName          = "/finance.v1.FinanceService/CreateCustomer"
-	FinanceService_CreateCustomerInvoice_FullMethodName   = "/finance.v1.FinanceService/CreateCustomerInvoice"
-	FinanceService_PostCustomerInvoice_FullMethodName     = "/finance.v1.FinanceService/PostCustomerInvoice"
-	FinanceService_CreateReceipt_FullMethodName           = "/finance.v1.FinanceService/CreateReceipt"
-	FinanceService_PostReceipt_FullMethodName             = "/finance.v1.FinanceService/PostReceipt"
-	FinanceService_CreateFiscalYear_FullMethodName        = "/finance.v1.FinanceService/CreateFiscalYear"
-	FinanceService_CreateFiscalPeriod_FullMethodName      = "/finance.v1.FinanceService/CreateFiscalPeriod"
-	FinanceService_ClosePeriod_FullMethodName             = "/finance.v1.FinanceService/ClosePeriod"
-	FinanceService_OpenPeriod_FullMethodName              = "/finance.v1.FinanceService/OpenPeriod"
-	FinanceService_GetTrialBalance_FullMethodName         = "/finance.v1.FinanceService/GetTrialBalance"
-	FinanceService_GetAgedReceivables_FullMethodName      = "/finance.v1.FinanceService/GetAgedReceivables"
-	FinanceService_GetAgedPayables_FullMethodName         = "/finance.v1.FinanceService/GetAgedPayables"
-	FinanceService_CreateTaxCode_FullMethodName           = "/finance.v1.FinanceService/CreateTaxCode"
-	FinanceService_ListTaxCodes_FullMethodName            = "/finance.v1.FinanceService/ListTaxCodes"
-	FinanceService_GetTaxTransactions_FullMethodName      = "/finance.v1.FinanceService/GetTaxTransactions"
-	FinanceService_GetTaxReturn_FullMethodName            = "/finance.v1.FinanceService/GetTaxReturn"
-	FinanceService_CreateFixedAsset_FullMethodName        = "/finance.v1.FinanceService/CreateFixedAsset"
-	FinanceService_ListFixedAssets_FullMethodName         = "/finance.v1.FinanceService/ListFixedAssets"
-	FinanceService_RunDepreciation_FullMethodName         = "/finance.v1.FinanceService/RunDepreciation"
-	FinanceService_GetDepreciationSchedule_FullMethodName = "/finance.v1.FinanceService/GetDepreciationSchedule"
-	FinanceService_CreateBankAccount_FullMethodName       = "/finance.v1.FinanceService/CreateBankAccount"
-	FinanceService_ListBankAccounts_FullMethodName        = "/finance.v1.FinanceService/ListBankAccounts"
-	FinanceService_ImportBankStatement_FullMethodName     = "/finance.v1.FinanceService/ImportBankStatement"
-	FinanceService_ImportBankStatementCAMT_FullMethodName = "/finance.v1.FinanceService/ImportBankStatementCAMT"
-	FinanceService_AutoMatch_FullMethodName               = "/finance.v1.FinanceService/AutoMatch"
-	FinanceService_ManualMatch_FullMethodName             = "/finance.v1.FinanceService/ManualMatch"
-	FinanceService_GetUnreconciled_FullMethodName         = "/finance.v1.FinanceService/GetUnreconciled"
-	FinanceService_GetReconciliationReport_FullMethodName = "/finance.v1.FinanceService/GetReconciliationReport"
-	FinanceService_GetAuditTrail_FullMethodName           = "/finance.v1.FinanceService/GetAuditTrail"
-	FinanceService_CreateExchangeRate_FullMethodName      = "/finance.v1.FinanceService/CreateExchangeRate"
-	FinanceService_RunRevaluation_FullMethodName          = "/finance.v1.FinanceService/RunRevaluation"
-	FinanceService_CreateWorkflow_FullMethodName          = "/finance.v1.FinanceService/CreateWorkflow"
-	FinanceService_StartWorkflow_FullMethodName           = "/finance.v1.FinanceService/StartWorkflow"
-	FinanceService_ApproveTask_FullMethodName             = "/finance.v1.FinanceService/ApproveTask"
-	FinanceService_RejectTask_FullMethodName              = "/finance.v1.FinanceService/RejectTask"
-	FinanceService_CreatePaymentRun_FullMethodName        = "/finance.v1.FinanceService/CreatePaymentRun"
-	FinanceService_ProcessPaymentRun_FullMethodName       = "/finance.v1.FinanceService/ProcessPaymentRun"
-	FinanceService_ListPaymentRuns_FullMethodName         = "/finance.v1.FinanceService/ListPaymentRuns"
-	FinanceService_ExportPaymentFile_FullMethodName       = "/finance.v1.FinanceService/ExportPaymentFile"
-	FinanceService_GetIncomeStatement_FullMethodName      = "/finance.v1.FinanceService/GetIncomeStatement"
-	FinanceService_GetBalanceSheet_FullMethodName         = "/finance.v1.FinanceService/GetBalanceSheet"
-	FinanceService_GetCashFlowStatement_FullMethodName    = "/finance.v1.FinanceService/GetCashFlowStatement"
-	FinanceService_CreateLegalEntity_FullMethodName       = "/finance.v1.FinanceService/CreateLegalEntity"
-	FinanceService_GetLegalEntity_FullMethodName          = "/finance.v1.FinanceService/GetLegalEntity"
-	FinanceService_ListLegalEntities_FullMethodName       = "/finance.v1.FinanceService/ListLegalEntities"
-	FinanceService_SetPrimaryLegalEntity_FullMethodName   = "/finance.v1.FinanceService/SetPrimaryLegalEntity"
-	FinanceService_CreateBudget_FullMethodName            = "/finance.v1.FinanceService/CreateBudget"
-	FinanceService_GetBudgetVsActual_FullMethodName       = "/finance.v1.FinanceService/GetBudgetVsActual"
-	FinanceService_GetSourceDocument_FullMethodName       = "/finance.v1.FinanceService/GetSourceDocument"
-	FinanceService_GetCustomerStatement_FullMethodName    = "/finance.v1.FinanceService/GetCustomerStatement"
-	FinanceService_CreateEliminationRule_FullMethodName   = "/finance.v1.FinanceService/CreateEliminationRule"
-	FinanceService_RunEliminations_FullMethodName         = "/finance.v1.FinanceService/RunEliminations"
-	FinanceService_CreatePrepayment_FullMethodName        = "/finance.v1.FinanceService/CreatePrepayment"
-	FinanceService_ApplyPrepayment_FullMethodName         = "/finance.v1.FinanceService/ApplyPrepayment"
-	FinanceService_ListPrepayments_FullMethodName         = "/finance.v1.FinanceService/ListPrepayments"
-	FinanceService_CreateDebitNote_FullMethodName         = "/finance.v1.FinanceService/CreateDebitNote"
-	FinanceService_CreatePaymentTerm_FullMethodName       = "/finance.v1.FinanceService/CreatePaymentTerm"
-	FinanceService_ListPaymentTerms_FullMethodName        = "/finance.v1.FinanceService/ListPaymentTerms"
+	FinanceService_GetComparativeIncomeStatement_FullMethodName = "/finance.v1.FinanceService/GetComparativeIncomeStatement"
+	FinanceService_GetComparativeBalanceSheet_FullMethodName    = "/finance.v1.FinanceService/GetComparativeBalanceSheet"
+	FinanceService_CreateAccount_FullMethodName                 = "/finance.v1.FinanceService/CreateAccount"
+	FinanceService_ListAccounts_FullMethodName                  = "/finance.v1.FinanceService/ListAccounts"
+	FinanceService_ExportChartOfAccounts_FullMethodName         = "/finance.v1.FinanceService/ExportChartOfAccounts"
+	FinanceService_ImportChartOfAccounts_FullMethodName         = "/finance.v1.FinanceService/ImportChartOfAccounts"
+	FinanceService_CreateJournalEntry_FullMethodName            = "/finance.v1.FinanceService/CreateJournalEntry"
+	FinanceService_PostJournalEntry_FullMethodName              = "/finance.v1.FinanceService/PostJournalEntry"
+	FinanceService_GetJournalEntry_FullMethodName               = "/finance.v1.FinanceService/GetJournalEntry"
+	FinanceService_CreateRecurringJournal_FullMethodName        = "/finance.v1.FinanceService/CreateRecurringJournal"
+	FinanceService_ReverseJournalEntry_FullMethodName           = "/finance.v1.FinanceService/ReverseJournalEntry"
+	FinanceService_CreateSuspenseEntry_FullMethodName           = "/finance.v1.FinanceService/CreateSuspenseEntry"
+	FinanceService_CorrectEntry_FullMethodName                  = "/finance.v1.FinanceService/CorrectEntry"
+	FinanceService_CreateSupplier_FullMethodName                = "/finance.v1.FinanceService/CreateSupplier"
+	FinanceService_CreateSupplierInvoice_FullMethodName         = "/finance.v1.FinanceService/CreateSupplierInvoice"
+	FinanceService_PostSupplierInvoice_FullMethodName           = "/finance.v1.FinanceService/PostSupplierInvoice"
+	FinanceService_CreateCustomer_FullMethodName                = "/finance.v1.FinanceService/CreateCustomer"
+	FinanceService_CreateCustomerInvoice_FullMethodName         = "/finance.v1.FinanceService/CreateCustomerInvoice"
+	FinanceService_PostCustomerInvoice_FullMethodName           = "/finance.v1.FinanceService/PostCustomerInvoice"
+	FinanceService_CreateReceipt_FullMethodName                 = "/finance.v1.FinanceService/CreateReceipt"
+	FinanceService_PostReceipt_FullMethodName                   = "/finance.v1.FinanceService/PostReceipt"
+	FinanceService_CreateFiscalYear_FullMethodName              = "/finance.v1.FinanceService/CreateFiscalYear"
+	FinanceService_CreateFiscalPeriod_FullMethodName            = "/finance.v1.FinanceService/CreateFiscalPeriod"
+	FinanceService_ClosePeriod_FullMethodName                   = "/finance.v1.FinanceService/ClosePeriod"
+	FinanceService_OpenPeriod_FullMethodName                    = "/finance.v1.FinanceService/OpenPeriod"
+	FinanceService_GetTrialBalance_FullMethodName               = "/finance.v1.FinanceService/GetTrialBalance"
+	FinanceService_GetAgedReceivables_FullMethodName            = "/finance.v1.FinanceService/GetAgedReceivables"
+	FinanceService_GetAgedPayables_FullMethodName               = "/finance.v1.FinanceService/GetAgedPayables"
+	FinanceService_CreateTaxCode_FullMethodName                 = "/finance.v1.FinanceService/CreateTaxCode"
+	FinanceService_ListTaxCodes_FullMethodName                  = "/finance.v1.FinanceService/ListTaxCodes"
+	FinanceService_GetTaxTransactions_FullMethodName            = "/finance.v1.FinanceService/GetTaxTransactions"
+	FinanceService_GetTaxReturn_FullMethodName                  = "/finance.v1.FinanceService/GetTaxReturn"
+	FinanceService_CreateFixedAsset_FullMethodName              = "/finance.v1.FinanceService/CreateFixedAsset"
+	FinanceService_ListFixedAssets_FullMethodName               = "/finance.v1.FinanceService/ListFixedAssets"
+	FinanceService_RunDepreciation_FullMethodName               = "/finance.v1.FinanceService/RunDepreciation"
+	FinanceService_GetDepreciationSchedule_FullMethodName       = "/finance.v1.FinanceService/GetDepreciationSchedule"
+	FinanceService_CreateBankAccount_FullMethodName             = "/finance.v1.FinanceService/CreateBankAccount"
+	FinanceService_ListBankAccounts_FullMethodName              = "/finance.v1.FinanceService/ListBankAccounts"
+	FinanceService_ImportBankStatement_FullMethodName           = "/finance.v1.FinanceService/ImportBankStatement"
+	FinanceService_ImportBankStatementCAMT_FullMethodName       = "/finance.v1.FinanceService/ImportBankStatementCAMT"
+	FinanceService_AutoMatch_FullMethodName                     = "/finance.v1.FinanceService/AutoMatch"
+	FinanceService_ManualMatch_FullMethodName                   = "/finance.v1.FinanceService/ManualMatch"
+	FinanceService_GetUnreconciled_FullMethodName               = "/finance.v1.FinanceService/GetUnreconciled"
+	FinanceService_GetReconciliationReport_FullMethodName       = "/finance.v1.FinanceService/GetReconciliationReport"
+	FinanceService_GetAuditTrail_FullMethodName                 = "/finance.v1.FinanceService/GetAuditTrail"
+	FinanceService_CreateExchangeRate_FullMethodName            = "/finance.v1.FinanceService/CreateExchangeRate"
+	FinanceService_RunRevaluation_FullMethodName                = "/finance.v1.FinanceService/RunRevaluation"
+	FinanceService_CreateWorkflow_FullMethodName                = "/finance.v1.FinanceService/CreateWorkflow"
+	FinanceService_StartWorkflow_FullMethodName                 = "/finance.v1.FinanceService/StartWorkflow"
+	FinanceService_ApproveTask_FullMethodName                   = "/finance.v1.FinanceService/ApproveTask"
+	FinanceService_RejectTask_FullMethodName                    = "/finance.v1.FinanceService/RejectTask"
+	FinanceService_CreatePaymentRun_FullMethodName              = "/finance.v1.FinanceService/CreatePaymentRun"
+	FinanceService_ProcessPaymentRun_FullMethodName             = "/finance.v1.FinanceService/ProcessPaymentRun"
+	FinanceService_ListPaymentRuns_FullMethodName               = "/finance.v1.FinanceService/ListPaymentRuns"
+	FinanceService_ExportPaymentFile_FullMethodName             = "/finance.v1.FinanceService/ExportPaymentFile"
+	FinanceService_GetIncomeStatement_FullMethodName            = "/finance.v1.FinanceService/GetIncomeStatement"
+	FinanceService_GetBalanceSheet_FullMethodName               = "/finance.v1.FinanceService/GetBalanceSheet"
+	FinanceService_GetCashFlowStatement_FullMethodName          = "/finance.v1.FinanceService/GetCashFlowStatement"
+	FinanceService_CreateLegalEntity_FullMethodName             = "/finance.v1.FinanceService/CreateLegalEntity"
+	FinanceService_GetLegalEntity_FullMethodName                = "/finance.v1.FinanceService/GetLegalEntity"
+	FinanceService_ListLegalEntities_FullMethodName             = "/finance.v1.FinanceService/ListLegalEntities"
+	FinanceService_SetPrimaryLegalEntity_FullMethodName         = "/finance.v1.FinanceService/SetPrimaryLegalEntity"
+	FinanceService_CreateBudget_FullMethodName                  = "/finance.v1.FinanceService/CreateBudget"
+	FinanceService_GetBudgetVsActual_FullMethodName             = "/finance.v1.FinanceService/GetBudgetVsActual"
+	FinanceService_GetSourceDocument_FullMethodName             = "/finance.v1.FinanceService/GetSourceDocument"
+	FinanceService_GetCustomerStatement_FullMethodName          = "/finance.v1.FinanceService/GetCustomerStatement"
+	FinanceService_CreateEliminationRule_FullMethodName         = "/finance.v1.FinanceService/CreateEliminationRule"
+	FinanceService_RunEliminations_FullMethodName               = "/finance.v1.FinanceService/RunEliminations"
+	FinanceService_CreatePrepayment_FullMethodName              = "/finance.v1.FinanceService/CreatePrepayment"
+	FinanceService_ApplyPrepayment_FullMethodName               = "/finance.v1.FinanceService/ApplyPrepayment"
+	FinanceService_ListPrepayments_FullMethodName               = "/finance.v1.FinanceService/ListPrepayments"
+	FinanceService_CreateDebitNote_FullMethodName               = "/finance.v1.FinanceService/CreateDebitNote"
+	FinanceService_CreatePaymentTerm_FullMethodName             = "/finance.v1.FinanceService/CreatePaymentTerm"
+	FinanceService_ListPaymentTerms_FullMethodName              = "/finance.v1.FinanceService/ListPaymentTerms"
 )
 
 // FinanceServiceClient is the client API for FinanceService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GetComparativeIncomeStatement(ctx context.Context, in *ComparativeIncomeStatementRequest, opts ...grpc.CallOption) (*ComparativeIncomeStatementResponse, error)
+	GetComparativeBalanceSheet(ctx context.Context, in *ComparativeBalanceSheetRequest, opts ...grpc.CallOption) (*ComparativeBalanceSheetResponse, error)
 	CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error)
 	ListAccounts(ctx context.Context, in *ListAccountsRequest, opts ...grpc.CallOption) (*ListAccountsResponse, error)
 	ExportChartOfAccounts(ctx context.Context, in *ExportChartOfAccountsRequest, opts ...grpc.CallOption) (*ExportChartOfAccountsResponse, error)
@@ -177,6 +181,26 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GetComparativeIncomeStatement(ctx context.Context, in *ComparativeIncomeStatementRequest, opts ...grpc.CallOption) (*ComparativeIncomeStatementResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ComparativeIncomeStatementResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetComparativeIncomeStatement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetComparativeBalanceSheet(ctx context.Context, in *ComparativeBalanceSheetRequest, opts ...grpc.CallOption) (*ComparativeBalanceSheetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ComparativeBalanceSheetResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetComparativeBalanceSheet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error) {
@@ -903,6 +927,8 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GetComparativeIncomeStatement(context.Context, *ComparativeIncomeStatementRequest) (*ComparativeIncomeStatementResponse, error)
+	GetComparativeBalanceSheet(context.Context, *ComparativeBalanceSheetRequest) (*ComparativeBalanceSheetResponse, error)
 	CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error)
 	ListAccounts(context.Context, *ListAccountsRequest) (*ListAccountsResponse, error)
 	ExportChartOfAccounts(context.Context, *ExportChartOfAccountsRequest) (*ExportChartOfAccountsResponse, error)
@@ -985,6 +1011,12 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GetComparativeIncomeStatement(context.Context, *ComparativeIncomeStatementRequest) (*ComparativeIncomeStatementResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetComparativeIncomeStatement not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetComparativeBalanceSheet(context.Context, *ComparativeBalanceSheetRequest) (*ComparativeBalanceSheetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetComparativeBalanceSheet not implemented")
+}
 func (UnimplementedFinanceServiceServer) CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateAccount not implemented")
 }
@@ -1220,6 +1252,42 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GetComparativeIncomeStatement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ComparativeIncomeStatementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetComparativeIncomeStatement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetComparativeIncomeStatement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetComparativeIncomeStatement(ctx, req.(*ComparativeIncomeStatementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetComparativeBalanceSheet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ComparativeBalanceSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetComparativeBalanceSheet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetComparativeBalanceSheet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetComparativeBalanceSheet(ctx, req.(*ComparativeBalanceSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreateAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2525,6 +2593,14 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetComparativeIncomeStatement",
+			Handler:    _FinanceService_GetComparativeIncomeStatement_Handler,
+		},
+		{
+			MethodName: "GetComparativeBalanceSheet",
+			Handler:    _FinanceService_GetComparativeBalanceSheet_Handler,
+		},
 		{
 			MethodName: "CreateAccount",
 			Handler:    _FinanceService_CreateAccount_Handler,
