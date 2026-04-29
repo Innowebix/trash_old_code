@@ -37,9 +37,7 @@ func (s *FinanceServer) ExportChartOfAccounts(ctx context.Context, req *financev
 	return &financev1.ExportChartOfAccountsResponse{CsvData: csv}, nil
 }
 
-func (s *FinanceServer) ImportChartOfAccounts(ctx context.Context, req *financev1.ImportChartOfAccountsRequest) (*financev1.ImportChartOfAccountsResponse, error) {
-	return &financev1.ImportChartOfAccountsResponse{ImportedCount: 0}, nil
-}
+
 
 func (s *FinanceServer) GetTaxReturn(ctx context.Context, req *financev1.GetTaxReturnRequest) (*financev1.GetTaxReturnResponse, error) {
 	return &financev1.GetTaxReturnResponse{}, nil

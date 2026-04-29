@@ -5,6 +5,9 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc FillBaseAmounts(FillBaseAmountsRequest) returns (FillBaseAmountsResponse);
+  rpc RecognizeDeferredRevenue(RecognizeDeferredRevenueRequest) returns (RecognizeDeferredRevenueResponse);
+  rpc GetTaxReport(TaxReportRequest) returns (TaxReportResponse);
   rpc GetTrialBalanceDrillDown(TrialBalanceDrillDownRequest) returns (TrialBalanceDrillDownResponse);
   rpc GetCashFlowIndirect(CashFlowIndirectRequest) returns (CashFlowIndirectResponse);
   rpc GetComparativeIncomeStatement(ComparativeIncomeStatementRequest) returns (ComparativeIncomeStatementResponse);
@@ -412,4 +415,46 @@ message TrialBalanceDrillDownResponse {
   string total_debit = 5;
   string total_credit = 6;
   string net_movement = 7;
+}
+
+// Tax Report
+message TaxReportRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message TaxReportLine {
+  string tax_code_id = 1;
+  string tax_code = 2;
+  string description = 3;
+  string output_tax = 4;    // sales tax
+  string input_tax = 5;     // purchase tax
+}
+
+message TaxReportResponse {
+  repeated TaxReportLine lines = 1;
+  string total_output_tax = 2;
+  string total_input_tax = 3;
+  string net_tax = 4;
+}
+
+// Prepayment Application (extended)
+
+
+
+// Deferred Revenue Recognition
+message RecognizeDeferredRevenueRequest {
+  int32 period_year = 1;
+  int32 period_month = 2;
+}
+
+message RecognizeDeferredRevenueResponse {
+  int32 schedules_processed = 1;
+  string journal_entry_id = 2;
+}
+
+// Dual‑Currency Base Amounts
+message FillBaseAmountsRequest {}
+message FillBaseAmountsResponse {
+  int32 updated_lines = 1;
 }

@@ -19,6 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_FillBaseAmounts_FullMethodName               = "/finance.v1.FinanceService/FillBaseAmounts"
+	FinanceService_RecognizeDeferredRevenue_FullMethodName      = "/finance.v1.FinanceService/RecognizeDeferredRevenue"
+	FinanceService_GetTaxReport_FullMethodName                  = "/finance.v1.FinanceService/GetTaxReport"
 	FinanceService_GetTrialBalanceDrillDown_FullMethodName      = "/finance.v1.FinanceService/GetTrialBalanceDrillDown"
 	FinanceService_GetCashFlowIndirect_FullMethodName           = "/finance.v1.FinanceService/GetCashFlowIndirect"
 	FinanceService_GetComparativeIncomeStatement_FullMethodName = "/finance.v1.FinanceService/GetComparativeIncomeStatement"
@@ -101,6 +104,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	FillBaseAmounts(ctx context.Context, in *FillBaseAmountsRequest, opts ...grpc.CallOption) (*FillBaseAmountsResponse, error)
+	RecognizeDeferredRevenue(ctx context.Context, in *RecognizeDeferredRevenueRequest, opts ...grpc.CallOption) (*RecognizeDeferredRevenueResponse, error)
+	GetTaxReport(ctx context.Context, in *TaxReportRequest, opts ...grpc.CallOption) (*TaxReportResponse, error)
 	GetTrialBalanceDrillDown(ctx context.Context, in *TrialBalanceDrillDownRequest, opts ...grpc.CallOption) (*TrialBalanceDrillDownResponse, error)
 	GetCashFlowIndirect(ctx context.Context, in *CashFlowIndirectRequest, opts ...grpc.CallOption) (*CashFlowIndirectResponse, error)
 	GetComparativeIncomeStatement(ctx context.Context, in *ComparativeIncomeStatementRequest, opts ...grpc.CallOption) (*ComparativeIncomeStatementResponse, error)
@@ -185,6 +191,36 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) FillBaseAmounts(ctx context.Context, in *FillBaseAmountsRequest, opts ...grpc.CallOption) (*FillBaseAmountsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FillBaseAmountsResponse)
+	err := c.cc.Invoke(ctx, FinanceService_FillBaseAmounts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) RecognizeDeferredRevenue(ctx context.Context, in *RecognizeDeferredRevenueRequest, opts ...grpc.CallOption) (*RecognizeDeferredRevenueResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RecognizeDeferredRevenueResponse)
+	err := c.cc.Invoke(ctx, FinanceService_RecognizeDeferredRevenue_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetTaxReport(ctx context.Context, in *TaxReportRequest, opts ...grpc.CallOption) (*TaxReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TaxReportResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetTaxReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GetTrialBalanceDrillDown(ctx context.Context, in *TrialBalanceDrillDownRequest, opts ...grpc.CallOption) (*TrialBalanceDrillDownResponse, error) {
@@ -951,6 +987,9 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	FillBaseAmounts(context.Context, *FillBaseAmountsRequest) (*FillBaseAmountsResponse, error)
+	RecognizeDeferredRevenue(context.Context, *RecognizeDeferredRevenueRequest) (*RecognizeDeferredRevenueResponse, error)
+	GetTaxReport(context.Context, *TaxReportRequest) (*TaxReportResponse, error)
 	GetTrialBalanceDrillDown(context.Context, *TrialBalanceDrillDownRequest) (*TrialBalanceDrillDownResponse, error)
 	GetCashFlowIndirect(context.Context, *CashFlowIndirectRequest) (*CashFlowIndirectResponse, error)
 	GetComparativeIncomeStatement(context.Context, *ComparativeIncomeStatementRequest) (*ComparativeIncomeStatementResponse, error)
@@ -1037,6 +1076,15 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) FillBaseAmounts(context.Context, *FillBaseAmountsRequest) (*FillBaseAmountsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FillBaseAmounts not implemented")
+}
+func (UnimplementedFinanceServiceServer) RecognizeDeferredRevenue(context.Context, *RecognizeDeferredRevenueRequest) (*RecognizeDeferredRevenueResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RecognizeDeferredRevenue not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetTaxReport(context.Context, *TaxReportRequest) (*TaxReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTaxReport not implemented")
+}
 func (UnimplementedFinanceServiceServer) GetTrialBalanceDrillDown(context.Context, *TrialBalanceDrillDownRequest) (*TrialBalanceDrillDownResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTrialBalanceDrillDown not implemented")
 }
@@ -1284,6 +1332,60 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_FillBaseAmounts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FillBaseAmountsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).FillBaseAmounts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_FillBaseAmounts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).FillBaseAmounts(ctx, req.(*FillBaseAmountsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_RecognizeDeferredRevenue_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecognizeDeferredRevenueRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).RecognizeDeferredRevenue(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_RecognizeDeferredRevenue_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).RecognizeDeferredRevenue(ctx, req.(*RecognizeDeferredRevenueRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetTaxReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TaxReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetTaxReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetTaxReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetTaxReport(ctx, req.(*TaxReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GetTrialBalanceDrillDown_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2661,6 +2763,18 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "FillBaseAmounts",
+			Handler:    _FinanceService_FillBaseAmounts_Handler,
+		},
+		{
+			MethodName: "RecognizeDeferredRevenue",
+			Handler:    _FinanceService_RecognizeDeferredRevenue_Handler,
+		},
+		{
+			MethodName: "GetTaxReport",
+			Handler:    _FinanceService_GetTaxReport_Handler,
+		},
 		{
 			MethodName: "GetTrialBalanceDrillDown",
 			Handler:    _FinanceService_GetTrialBalanceDrillDown_Handler,

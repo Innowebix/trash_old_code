@@ -835,7 +835,9 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
+
 	s.setAuditUser(ctx)
+
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to begin transaction")
@@ -850,11 +852,12 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 	if err != nil {
 		return nil, status.Error(codes.NotFound, "receipt not found")
 	}
-	if err := s.checkWorkflowApproved(ctx, tenantID, req.ReceiptId, "receipt"); err != nil {
-		return nil, err
-	}
 	if receiptStatus != "Unallocated" && receiptStatus != "Partially Allocated" {
 		return nil, status.Error(codes.FailedPrecondition, "receipt already fully allocated")
+	}
+
+	if err := s.checkWorkflowApproved(ctx, tenantID, req.ReceiptId, "receipt"); err != nil {
+		return nil, err
 	}
 
 	var cashAccountID string
@@ -878,6 +881,9 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		}
 	}
 
+	receiptDateStr := ""
+	_ = tx.QueryRowContext(ctx, `SELECT receipt_date::text FROM receipts WHERE id = $1`, req.ReceiptId).Scan(&receiptDateStr)  // from the request
+
 	entryDate := time.Now().Format("2006-01-02")
 	var entryNumber int64
 	err = tx.QueryRowContext(ctx,
@@ -888,6 +894,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to generate entry number")
 	}
+
 	var periodID string
 	err = tx.QueryRowContext(ctx,
 		`SELECT fp.id FROM fiscal_periods fp
@@ -910,7 +917,38 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 	}
 
 	var totalAllocated float64
+	totalDiscount := 0.0
+
 	for _, alloc := range req.Allocations {
+		// --- Early payment discount calculation ---
+		var discountRate float64
+		var discountDays int
+		_ = tx.QueryRowContext(ctx, `
+			SELECT COALESCE(pt.discount_percent,0), COALESCE(pt.discount_days,0)
+			FROM customer_invoices ci
+			LEFT JOIN payment_terms pt ON ci.payment_term_id = pt.id
+			WHERE ci.id = $1`, alloc.InvoiceId).Scan(&discountRate, &discountDays)
+
+		appliedAmt, _ := strconv.ParseFloat(alloc.AmountApplied, 64)
+		discountTaken := 0.0
+
+		if discountRate > 0 && discountDays > 0 && receiptDateStr != "" {
+			var invDateStr string
+			_ = tx.QueryRowContext(ctx, `SELECT invoice_date::text FROM customer_invoices WHERE id = $1`, alloc.InvoiceId).Scan(&invDateStr)
+			invDate, e1 := time.Parse("2006-01-02", invDateStr)
+			receiptDate, e2 := time.Parse("2006-01-02", receiptDateStr)
+			if e1 == nil && e2 == nil {
+				daysDiff := int(receiptDate.Sub(invDate).Hours() / 24)
+				if daysDiff <= discountDays {
+					discountTaken = (appliedAmt * discountRate) / 100.0
+					appliedAmt = appliedAmt - discountTaken
+				}
+			}
+		}
+
+		alloc.DiscountTaken = fmt.Sprintf("%.4f", discountTaken)
+		alloc.AmountApplied = fmt.Sprintf("%.4f", appliedAmt)
+
 		_, err = tx.ExecContext(ctx,
 			`INSERT INTO receipt_allocations (receipt_id, invoice_id, amount_applied, discount_taken, write_off_amount)
 			 VALUES ($1, $2, $3, $4, $5)`,
@@ -918,19 +956,21 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		if err != nil {
 			return nil, status.Error(codes.Internal, "failed to record allocation")
 		}
+
 		_, err = tx.ExecContext(ctx,
-			`UPDATE customer_invoices SET status = 
+			`UPDATE customer_invoices SET status =
 			 CASE WHEN total_amount <= (SELECT COALESCE(SUM(amount_applied),0) FROM receipt_allocations WHERE invoice_id = $1) THEN 'Paid' ELSE 'Partially Paid' END
 			 WHERE id = $1`,
 			alloc.InvoiceId)
 		if err != nil {
 			return nil, status.Error(codes.Internal, "failed to update invoice status")
 		}
-		amt, _ := strconv.ParseFloat(alloc.AmountApplied, 64)
-		totalAllocated += amt
+
+		totalAllocated += appliedAmt
+		totalDiscount += discountTaken
 	}
 
-	// Debit Cash
+	// Debit Cash for the net amount received (totalAllocated)
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 VALUES ($1, $2, $3, 0, 'Cash receipt')`,
@@ -939,13 +979,33 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		return nil, status.Error(codes.Internal, "failed to insert cash debit line")
 	}
 
-	// Credit AR
+	// Credit AR for the gross invoice amount (totalAllocated + totalDiscount)
+	grossAmount := totalAllocated + totalDiscount
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 VALUES ($1, $2, 0, $3, 'Payment allocation')`,
-		journalID, arAccountID, fmt.Sprintf("%.4f", totalAllocated))
+		journalID, arAccountID, fmt.Sprintf("%.4f", grossAmount))
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to insert AR credit line")
+	}
+
+	// If there's a discount, create a debit line for Sales Discount (contra‑revenue)
+	if totalDiscount > 0 {
+		var discountAcctID string
+		_ = tx.QueryRowContext(ctx,
+			`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_name ILIKE '%sales discount%' LIMIT 1`,
+			tenantID).Scan(&discountAcctID)
+		if discountAcctID == "" {
+			// Create the account automatically
+			_ = tx.QueryRowContext(ctx,
+				`INSERT INTO chart_of_accounts (tenant_id, account_code, account_name, account_type, normal_balance)
+				 VALUES ($1, '4010', 'Sales Discounts', 'Revenue', 'Debit')
+				 RETURNING id`, tenantID).Scan(&discountAcctID)
+		}
+		_, _ = tx.ExecContext(ctx,
+			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
+			 VALUES ($1, $2, $3, 0, 'Early payment discount')`,
+			journalID, discountAcctID, fmt.Sprintf("%.4f", totalDiscount))
 	}
 
 	_, err = tx.ExecContext(ctx,
@@ -958,6 +1018,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to mark journal entry posted")
 	}
+
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
 		 SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
@@ -966,17 +1027,18 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 		 WHERE je.id = $1
 		 GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
 		 ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
-		    period_debit = account_balances.period_debit + EXCLUDED.period_debit,
-		    period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
+		     period_debit = account_balances.period_debit + EXCLUDED.period_debit,
+		     period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
 		journalID)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
 
-	s.logAudit(ctx, tx, "receipt", req.ReceiptId, "ALLOCATED", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
+
+	s.publishEvent(tx, journalID, "Receipt", "finance.receipt.posted", map[string]interface{}{"receipt_id": req.ReceiptId, "journal_id": journalID})
 
 	return &financev1.PostReceiptResponse{JournalEntryId: journalID}, nil
 }

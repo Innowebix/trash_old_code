@@ -1,4 +1,5 @@
 .
+├── .gitignore
 ├── Makefile
 ├── api
 │   ├── finance
@@ -11,7 +12,6 @@
 │       └── v1
 │           └── platform.proto
 ├── bin
-│   ├── finance
 │   ├── iam
 │   └── platform
 ├── cmd
@@ -29,14 +29,33 @@
 │   │   └── handler
 │   │       ├── audit.go
 │   │       ├── bank_reconciliation.go
+│   │       ├── budgeting.go
+│   │       ├── cash_flow.go
+│   │       ├── cash_flow_indirect.go
+│   │       ├── comparative_financials.go
+│   │       ├── debit_notes.go
+│   │       ├── deferred_revenue.go
+│   │       ├── drilldown.go
+│   │       ├── eliminations.go
 │   │       ├── financial_statements.go
 │   │       ├── fixed_assets.go
 │   │       ├── legal_entities.go
+│   │       ├── macrs.go
 │   │       ├── multi_currency.go
+│   │       ├── payment_file.go
 │   │       ├── payment_runs.go
+│   │       ├── payment_terms.go
+│   │       ├── prepayments.go
+│   │       ├── recurring_journals.go
+│   │       ├── remaining_stubs.go
+│   │       ├── scheduler.go
 │   │       ├── server.go
 │   │       ├── server.go.save
+│   │       ├── statements.go
+│   │       ├── suspense.go
 │   │       ├── tax_determination.go
+│   │       ├── tax_report.go
+│   │       ├── trial_balance_drilldown.go
 │   │       └── workflow.go
 │   ├── iam
 │   │   └── handler
@@ -47,6 +66,7 @@
 │           └── server.go
 ├── migrations
 │   ├── finance
+│   │   ├── 0002_deferred_revenue.sql
 │   │   ├── 001_initial_schema.up.sql
 │   │   ├── 002_ap_schema.up.sql
 │   │   ├── 003_ar_schema.up.sql
@@ -57,7 +77,16 @@
 │   │   ├── 008_multi_currency.up.sql
 │   │   ├── 009_workflow_engine.up.sql
 │   │   ├── 010_payment_runs.up.sql
-│   │   └── 011_legal_entities.up.sql
+│   │   ├── 011_legal_entities.up.sql
+│   │   ├── 012_audit_triggers.up.sql
+│   │   ├── 013_cash_flow.up.sql
+│   │   ├── 014_recurring_journals.up.sql
+│   │   ├── 015_suspense_account.up.sql
+│   │   ├── 016_budgeting.up.sql
+│   │   ├── 017_credit_management.up.sql
+│   │   ├── 018_deferred_revenue.up.sql
+│   │   ├── 019_prepayments.up.sql
+│   │   └── 020_macrs.up.sql
 │   ├── global_registry
 │   │   └── 001_initial_schema.up.sql
 │   └── iam
@@ -90,4 +119,3 @@
 ├── structure.txt
 └── tools.go
 
-36 directories, 55 files
