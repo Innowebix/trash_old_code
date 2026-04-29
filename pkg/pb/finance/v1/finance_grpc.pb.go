@@ -19,6 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GetTrialBalanceByDimension_FullMethodName    = "/finance.v1.FinanceService/GetTrialBalanceByDimension"
+	FinanceService_CreateReportDefinition_FullMethodName        = "/finance.v1.FinanceService/CreateReportDefinition"
+	FinanceService_GetCustomReport_FullMethodName               = "/finance.v1.FinanceService/GetCustomReport"
+	FinanceService_CloseYearEnd_FullMethodName                  = "/finance.v1.FinanceService/CloseYearEnd"
 	FinanceService_FillBaseAmounts_FullMethodName               = "/finance.v1.FinanceService/FillBaseAmounts"
 	FinanceService_RecognizeDeferredRevenue_FullMethodName      = "/finance.v1.FinanceService/RecognizeDeferredRevenue"
 	FinanceService_GetTaxReport_FullMethodName                  = "/finance.v1.FinanceService/GetTaxReport"
@@ -104,6 +108,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GetTrialBalanceByDimension(ctx context.Context, in *TrialBalanceByDimensionRequest, opts ...grpc.CallOption) (*TrialBalanceByDimensionResponse, error)
+	CreateReportDefinition(ctx context.Context, in *CreateReportDefinitionRequest, opts ...grpc.CallOption) (*CreateReportDefinitionResponse, error)
+	GetCustomReport(ctx context.Context, in *GetCustomReportRequest, opts ...grpc.CallOption) (*GetCustomReportResponse, error)
+	CloseYearEnd(ctx context.Context, in *CloseYearEndRequest, opts ...grpc.CallOption) (*CloseYearEndResponse, error)
 	FillBaseAmounts(ctx context.Context, in *FillBaseAmountsRequest, opts ...grpc.CallOption) (*FillBaseAmountsResponse, error)
 	RecognizeDeferredRevenue(ctx context.Context, in *RecognizeDeferredRevenueRequest, opts ...grpc.CallOption) (*RecognizeDeferredRevenueResponse, error)
 	GetTaxReport(ctx context.Context, in *TaxReportRequest, opts ...grpc.CallOption) (*TaxReportResponse, error)
@@ -191,6 +199,46 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GetTrialBalanceByDimension(ctx context.Context, in *TrialBalanceByDimensionRequest, opts ...grpc.CallOption) (*TrialBalanceByDimensionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TrialBalanceByDimensionResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetTrialBalanceByDimension_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateReportDefinition(ctx context.Context, in *CreateReportDefinitionRequest, opts ...grpc.CallOption) (*CreateReportDefinitionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateReportDefinitionResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateReportDefinition_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetCustomReport(ctx context.Context, in *GetCustomReportRequest, opts ...grpc.CallOption) (*GetCustomReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCustomReportResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetCustomReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CloseYearEnd(ctx context.Context, in *CloseYearEndRequest, opts ...grpc.CallOption) (*CloseYearEndResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CloseYearEndResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CloseYearEnd_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) FillBaseAmounts(ctx context.Context, in *FillBaseAmountsRequest, opts ...grpc.CallOption) (*FillBaseAmountsResponse, error) {
@@ -987,6 +1035,10 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GetTrialBalanceByDimension(context.Context, *TrialBalanceByDimensionRequest) (*TrialBalanceByDimensionResponse, error)
+	CreateReportDefinition(context.Context, *CreateReportDefinitionRequest) (*CreateReportDefinitionResponse, error)
+	GetCustomReport(context.Context, *GetCustomReportRequest) (*GetCustomReportResponse, error)
+	CloseYearEnd(context.Context, *CloseYearEndRequest) (*CloseYearEndResponse, error)
 	FillBaseAmounts(context.Context, *FillBaseAmountsRequest) (*FillBaseAmountsResponse, error)
 	RecognizeDeferredRevenue(context.Context, *RecognizeDeferredRevenueRequest) (*RecognizeDeferredRevenueResponse, error)
 	GetTaxReport(context.Context, *TaxReportRequest) (*TaxReportResponse, error)
@@ -1076,6 +1128,18 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GetTrialBalanceByDimension(context.Context, *TrialBalanceByDimensionRequest) (*TrialBalanceByDimensionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTrialBalanceByDimension not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateReportDefinition(context.Context, *CreateReportDefinitionRequest) (*CreateReportDefinitionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateReportDefinition not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetCustomReport(context.Context, *GetCustomReportRequest) (*GetCustomReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCustomReport not implemented")
+}
+func (UnimplementedFinanceServiceServer) CloseYearEnd(context.Context, *CloseYearEndRequest) (*CloseYearEndResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CloseYearEnd not implemented")
+}
 func (UnimplementedFinanceServiceServer) FillBaseAmounts(context.Context, *FillBaseAmountsRequest) (*FillBaseAmountsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method FillBaseAmounts not implemented")
 }
@@ -1332,6 +1396,78 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GetTrialBalanceByDimension_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TrialBalanceByDimensionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetTrialBalanceByDimension(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetTrialBalanceByDimension_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetTrialBalanceByDimension(ctx, req.(*TrialBalanceByDimensionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateReportDefinition_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateReportDefinitionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateReportDefinition(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateReportDefinition_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateReportDefinition(ctx, req.(*CreateReportDefinitionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetCustomReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCustomReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetCustomReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetCustomReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetCustomReport(ctx, req.(*GetCustomReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CloseYearEnd_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CloseYearEndRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CloseYearEnd(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CloseYearEnd_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CloseYearEnd(ctx, req.(*CloseYearEndRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_FillBaseAmounts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2763,6 +2899,22 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetTrialBalanceByDimension",
+			Handler:    _FinanceService_GetTrialBalanceByDimension_Handler,
+		},
+		{
+			MethodName: "CreateReportDefinition",
+			Handler:    _FinanceService_CreateReportDefinition_Handler,
+		},
+		{
+			MethodName: "GetCustomReport",
+			Handler:    _FinanceService_GetCustomReport_Handler,
+		},
+		{
+			MethodName: "CloseYearEnd",
+			Handler:    _FinanceService_CloseYearEnd_Handler,
+		},
 		{
 			MethodName: "FillBaseAmounts",
 			Handler:    _FinanceService_FillBaseAmounts_Handler,

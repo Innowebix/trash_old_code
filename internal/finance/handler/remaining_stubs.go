@@ -13,9 +13,6 @@ func (s *FinanceServer) ImportBankStatementCAMT(ctx context.Context, req *financ
 	return &financev1.ImportBankStatementResponse{StatementId: "camt-placeholder", TransactionsImported: 0}, nil
 }
 
-func (s *FinanceServer) GetReconciliationReport(ctx context.Context, req *financev1.GetReconciliationReportRequest) (*financev1.GetReconciliationReportResponse, error) {
-	return &financev1.GetReconciliationReportResponse{Report: &financev1.ReconciliationReport{}}, nil
-}
 
 
 func (s *FinanceServer) ExportChartOfAccounts(ctx context.Context, req *financev1.ExportChartOfAccountsRequest) (*financev1.ExportChartOfAccountsResponse, error) {

@@ -5,6 +5,10 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GetTrialBalanceByDimension(TrialBalanceByDimensionRequest) returns (TrialBalanceByDimensionResponse);
+  rpc CreateReportDefinition(CreateReportDefinitionRequest) returns (CreateReportDefinitionResponse);
+  rpc GetCustomReport(GetCustomReportRequest) returns (GetCustomReportResponse);
+  rpc CloseYearEnd(CloseYearEndRequest) returns (CloseYearEndResponse);
   rpc FillBaseAmounts(FillBaseAmountsRequest) returns (FillBaseAmountsResponse);
   rpc RecognizeDeferredRevenue(RecognizeDeferredRevenueRequest) returns (RecognizeDeferredRevenueResponse);
   rpc GetTaxReport(TaxReportRequest) returns (TaxReportResponse);
@@ -458,3 +462,42 @@ message FillBaseAmountsRequest {}
 message FillBaseAmountsResponse {
   int32 updated_lines = 1;
 }
+
+// Year‑End Close
+message CloseYearEndRequest {
+  string fiscal_year_id = 1;
+}
+message CloseYearEndResponse {
+  string journal_entry_id = 1;
+  string net_income = 2;
+}
+
+// Trial Balance by Dimension
+message DimensionFilter {
+  string key = 1;
+  string value = 2;
+}
+message TrialBalanceByDimensionRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+  repeated DimensionFilter filters = 3;
+}
+message TrialBalanceByDimensionResponse {
+  repeated TrialBalanceLine lines = 1;
+  string total_debit = 2;
+  string total_credit = 3;
+}
+
+// Report Writer
+message CreateReportDefinitionRequest {
+  string report_name = 1;
+  string query_content = 2;
+  string parameters = 3; // JSON string, e.g. {"cost_center":"100"}
+}
+message CreateReportDefinitionResponse { string report_id = 1; }
+
+message GetCustomReportRequest {
+  string report_id = 1;
+  map<string, string> param_values = 2;
+}
+message GetCustomReportResponse { string csv_data = 1; }
