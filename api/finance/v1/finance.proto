@@ -5,6 +5,8 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GetTrialBalanceDrillDown(TrialBalanceDrillDownRequest) returns (TrialBalanceDrillDownResponse);
+  rpc GetCashFlowIndirect(CashFlowIndirectRequest) returns (CashFlowIndirectResponse);
   rpc GetComparativeIncomeStatement(ComparativeIncomeStatementRequest) returns (ComparativeIncomeStatementResponse);
   rpc GetComparativeBalanceSheet(ComparativeBalanceSheetRequest) returns (ComparativeBalanceSheetResponse);
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
@@ -366,4 +368,48 @@ message ComparativeBalanceSheetResponse {
   repeated ComparativeBalanceSheetLine equity_lines = 7;
   string total_equity_current = 8;
   string total_equity_prior = 9;
+}
+
+// Cash Flow Statement – Indirect Method
+message CashFlowIndirectRequest {
+  string fiscal_year_id = 1;
+  int32 period_number = 2;
+}
+
+message CashFlowIndirectLine {
+  string category = 1;        // "Operating", "Investing", "Financing"
+  string line_item = 2;       // "Net Income", "Depreciation", "Change in AR", etc.
+  string amount = 3;
+}
+
+message CashFlowIndirectResponse {
+  repeated CashFlowIndirectLine lines = 1;
+  string net_cash_flow = 2;
+}
+
+// Trial Balance Drill‑Down
+message TrialBalanceDrillDownRequest {
+  string account_id = 1;
+  string fiscal_year_id = 2;
+  int32 period_number = 3;
+}
+
+message DrillDownJournalLine {
+  string journal_entry_id = 1;
+  int64 entry_number = 2;
+  string entry_date = 3;
+  string reference = 4;
+  string description = 5;
+  string debit_amount = 6;
+  string credit_amount = 7;
+}
+
+message TrialBalanceDrillDownResponse {
+  string account_id = 1;
+  string account_code = 2;
+  string account_name = 3;
+  repeated DrillDownJournalLine lines = 4;
+  string total_debit = 5;
+  string total_credit = 6;
+  string net_movement = 7;
 }

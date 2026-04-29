@@ -19,6 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GetTrialBalanceDrillDown_FullMethodName      = "/finance.v1.FinanceService/GetTrialBalanceDrillDown"
+	FinanceService_GetCashFlowIndirect_FullMethodName           = "/finance.v1.FinanceService/GetCashFlowIndirect"
 	FinanceService_GetComparativeIncomeStatement_FullMethodName = "/finance.v1.FinanceService/GetComparativeIncomeStatement"
 	FinanceService_GetComparativeBalanceSheet_FullMethodName    = "/finance.v1.FinanceService/GetComparativeBalanceSheet"
 	FinanceService_CreateAccount_FullMethodName                 = "/finance.v1.FinanceService/CreateAccount"
@@ -99,6 +101,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GetTrialBalanceDrillDown(ctx context.Context, in *TrialBalanceDrillDownRequest, opts ...grpc.CallOption) (*TrialBalanceDrillDownResponse, error)
+	GetCashFlowIndirect(ctx context.Context, in *CashFlowIndirectRequest, opts ...grpc.CallOption) (*CashFlowIndirectResponse, error)
 	GetComparativeIncomeStatement(ctx context.Context, in *ComparativeIncomeStatementRequest, opts ...grpc.CallOption) (*ComparativeIncomeStatementResponse, error)
 	GetComparativeBalanceSheet(ctx context.Context, in *ComparativeBalanceSheetRequest, opts ...grpc.CallOption) (*ComparativeBalanceSheetResponse, error)
 	CreateAccount(ctx context.Context, in *CreateAccountRequest, opts ...grpc.CallOption) (*CreateAccountResponse, error)
@@ -181,6 +185,26 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GetTrialBalanceDrillDown(ctx context.Context, in *TrialBalanceDrillDownRequest, opts ...grpc.CallOption) (*TrialBalanceDrillDownResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TrialBalanceDrillDownResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetTrialBalanceDrillDown_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetCashFlowIndirect(ctx context.Context, in *CashFlowIndirectRequest, opts ...grpc.CallOption) (*CashFlowIndirectResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CashFlowIndirectResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetCashFlowIndirect_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GetComparativeIncomeStatement(ctx context.Context, in *ComparativeIncomeStatementRequest, opts ...grpc.CallOption) (*ComparativeIncomeStatementResponse, error) {
@@ -927,6 +951,8 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GetTrialBalanceDrillDown(context.Context, *TrialBalanceDrillDownRequest) (*TrialBalanceDrillDownResponse, error)
+	GetCashFlowIndirect(context.Context, *CashFlowIndirectRequest) (*CashFlowIndirectResponse, error)
 	GetComparativeIncomeStatement(context.Context, *ComparativeIncomeStatementRequest) (*ComparativeIncomeStatementResponse, error)
 	GetComparativeBalanceSheet(context.Context, *ComparativeBalanceSheetRequest) (*ComparativeBalanceSheetResponse, error)
 	CreateAccount(context.Context, *CreateAccountRequest) (*CreateAccountResponse, error)
@@ -1011,6 +1037,12 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GetTrialBalanceDrillDown(context.Context, *TrialBalanceDrillDownRequest) (*TrialBalanceDrillDownResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTrialBalanceDrillDown not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetCashFlowIndirect(context.Context, *CashFlowIndirectRequest) (*CashFlowIndirectResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCashFlowIndirect not implemented")
+}
 func (UnimplementedFinanceServiceServer) GetComparativeIncomeStatement(context.Context, *ComparativeIncomeStatementRequest) (*ComparativeIncomeStatementResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetComparativeIncomeStatement not implemented")
 }
@@ -1252,6 +1284,42 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GetTrialBalanceDrillDown_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TrialBalanceDrillDownRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetTrialBalanceDrillDown(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetTrialBalanceDrillDown_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetTrialBalanceDrillDown(ctx, req.(*TrialBalanceDrillDownRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetCashFlowIndirect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CashFlowIndirectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetCashFlowIndirect(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetCashFlowIndirect_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetCashFlowIndirect(ctx, req.(*CashFlowIndirectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GetComparativeIncomeStatement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2593,6 +2661,14 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetTrialBalanceDrillDown",
+			Handler:    _FinanceService_GetTrialBalanceDrillDown_Handler,
+		},
+		{
+			MethodName: "GetCashFlowIndirect",
+			Handler:    _FinanceService_GetCashFlowIndirect_Handler,
+		},
 		{
 			MethodName: "GetComparativeIncomeStatement",
 			Handler:    _FinanceService_GetComparativeIncomeStatement_Handler,
