@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"log"
 	"math/big"
 	"strconv"
 	"time"
@@ -96,19 +97,21 @@ func (s *FinanceServer) RunDepreciation(ctx context.Context, req *financev1.RunD
 	for _, a := range assets {
 		costRat, _ := new(big.Rat).SetString(a.cost)
 		salvageRat, _ := new(big.Rat).SetString(a.salvage)
-		lifeMonthsInt, _ := strconv.Atoi(a.lifeMonths)
 		bookValueRat, _ := new(big.Rat).SetString(a.bookValue)
+		lifeMonthsInt, _ := strconv.Atoi(a.lifeMonths)
 
 		var deprAmount *big.Rat
 
-		if a.method == "StraightLine" {
+		switch a.method {
+		case "StraightLine":
 			deprAmount = new(big.Rat).Sub(costRat, salvageRat)
 			deprAmount.Quo(deprAmount, big.NewRat(int64(lifeMonthsInt), 1))
-		} else if a.method == "DecliningBalance" {
-			// Depreciation rate = 2 / useful life in months (double declining)
+		case "DecliningBalance":
 			rate := new(big.Rat).Quo(big.NewRat(2, 1), big.NewRat(int64(lifeMonthsInt), 1))
 			deprAmount = new(big.Rat).Mul(bookValueRat, rate)
-		} else {
+		case "MACRS":
+			deprAmount = s.computeMacrsDepreciation(ctx, a.id, costRat, int(req.PeriodYear), int(req.PeriodMonth))
+		default:
 			deprAmount = new(big.Rat).Sub(costRat, salvageRat)
 			deprAmount.Quo(deprAmount, big.NewRat(int64(lifeMonthsInt), 1))
 		}
@@ -131,9 +134,12 @@ func (s *FinanceServer) RunDepreciation(ctx context.Context, req *financev1.RunD
 
 		_, err = tx.ExecContext(ctx,
 			`INSERT INTO depreciation_schedules (asset_id, tenant_id, period_year, period_month, depreciation_amount, posted)
-			 VALUES ($1, $2, $3, $4, $5, true)`,
+			 VALUES ($1, $2, $3, $4, $5, true)
+			 ON CONFLICT (asset_id, period_year, period_month)
+			 DO UPDATE SET depreciation_amount = EXCLUDED.depreciation_amount, posted = true`,
 			a.id, tenantID, req.PeriodYear, req.PeriodMonth, deprStr)
 		if err != nil {
+			log.Printf("schedule insert error asset=%s: %v", a.id, err)
 			return nil, status.Error(codes.Internal, "failed to insert depreciation schedule")
 		}
 
@@ -153,7 +159,6 @@ func (s *FinanceServer) RunDepreciation(ctx context.Context, req *financev1.RunD
 	}
 
 	entryDate := time.Now().Format("2006-01-02")
-
 	var periodID string
 	err = tx.QueryRowContext(ctx,
 		`SELECT fp.id FROM fiscal_periods fp
