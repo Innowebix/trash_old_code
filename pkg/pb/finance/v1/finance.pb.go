@@ -4928,11 +4928,12 @@ func (x *ListFixedAssetsResponse) GetAssets() []*FixedAsset {
 }
 
 type RunDepreciationRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PeriodYear    int32                  `protobuf:"varint,1,opt,name=period_year,json=periodYear,proto3" json:"period_year,omitempty"`
-	PeriodMonth   int32                  `protobuf:"varint,2,opt,name=period_month,json=periodMonth,proto3" json:"period_month,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PeriodYear      int32                  `protobuf:"varint,1,opt,name=period_year,json=periodYear,proto3" json:"period_year,omitempty"`
+	PeriodMonth     int32                  `protobuf:"varint,2,opt,name=period_month,json=periodMonth,proto3" json:"period_month,omitempty"`
+	UnitsThisPeriod string                 `protobuf:"bytes,3,opt,name=units_this_period,json=unitsThisPeriod,proto3" json:"units_this_period,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RunDepreciationRequest) Reset() {
@@ -4977,6 +4978,13 @@ func (x *RunDepreciationRequest) GetPeriodMonth() int32 {
 		return x.PeriodMonth
 	}
 	return 0
+}
+
+func (x *RunDepreciationRequest) GetUnitsThisPeriod() string {
+	if x != nil {
+		return x.UnitsThisPeriod
+	}
+	return ""
 }
 
 type RunDepreciationResponse struct {
@@ -18194,11 +18202,12 @@ const file_finance_proto_rawDesc = "" +
 	"\x05asset\x18\x01 \x01(\v2\x16.finance.v1.FixedAssetR\x05asset\"\x18\n" +
 	"\x16ListFixedAssetsRequest\"I\n" +
 	"\x17ListFixedAssetsResponse\x12.\n" +
-	"\x06assets\x18\x01 \x03(\v2\x16.finance.v1.FixedAssetR\x06assets\"\\\n" +
+	"\x06assets\x18\x01 \x03(\v2\x16.finance.v1.FixedAssetR\x06assets\"\x88\x01\n" +
 	"\x16RunDepreciationRequest\x12\x1f\n" +
 	"\vperiod_year\x18\x01 \x01(\x05R\n" +
 	"periodYear\x12!\n" +
-	"\fperiod_month\x18\x02 \x01(\x05R\vperiodMonth\"n\n" +
+	"\fperiod_month\x18\x02 \x01(\x05R\vperiodMonth\x12*\n" +
+	"\x11units_this_period\x18\x03 \x01(\tR\x0funitsThisPeriod\"n\n" +
 	"\x17RunDepreciationResponse\x12)\n" +
 	"\x10assets_processed\x18\x01 \x01(\x05R\x0fassetsProcessed\x12(\n" +
 	"\x10journal_entry_id\x18\x02 \x01(\tR\x0ejournalEntryId\";\n" +

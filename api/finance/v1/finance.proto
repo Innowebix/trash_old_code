@@ -224,7 +224,10 @@ message CreateFixedAssetRequest { string asset_code = 1; string asset_name = 2; 
 message CreateFixedAssetResponse { FixedAsset asset = 1; }
 message ListFixedAssetsRequest {}
 message ListFixedAssetsResponse { repeated FixedAsset assets = 1; }
-message RunDepreciationRequest { int32 period_year = 1; int32 period_month = 2; }
+message RunDepreciationRequest { int32 period_year = 1; int32 period_month = 2;
+  string units_this_period = 3;
+}
+
 message RunDepreciationResponse { int32 assets_processed = 1; string journal_entry_id = 2; }
 message GetDepreciationScheduleRequest { string asset_id = 1; }
 message GetDepreciationScheduleResponse { repeated DepreciationScheduleLine schedule = 1; }
@@ -481,6 +484,7 @@ message TaxReportResponse {
 message RecognizeDeferredRevenueRequest {
   int32 period_year = 1;
   int32 period_month = 2;
+
 }
 
 message RecognizeDeferredRevenueResponse {
