@@ -19,6 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_CreateIntercompanyLoan_FullMethodName        = "/finance.v1.FinanceService/CreateIntercompanyLoan"
+	FinanceService_AccrueLoanInterest_FullMethodName            = "/finance.v1.FinanceService/AccrueLoanInterest"
+	FinanceService_RepayLoan_FullMethodName                     = "/finance.v1.FinanceService/RepayLoan"
 	FinanceService_CreatePerformanceObligation_FullMethodName   = "/finance.v1.FinanceService/CreatePerformanceObligation"
 	FinanceService_AllocateTransactionPrice_FullMethodName      = "/finance.v1.FinanceService/AllocateTransactionPrice"
 	FinanceService_RecognizeRevenue_FullMethodName              = "/finance.v1.FinanceService/RecognizeRevenue"
@@ -115,6 +118,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	CreateIntercompanyLoan(ctx context.Context, in *CreateIntercompanyLoanRequest, opts ...grpc.CallOption) (*CreateIntercompanyLoanResponse, error)
+	AccrueLoanInterest(ctx context.Context, in *AccrueLoanInterestRequest, opts ...grpc.CallOption) (*AccrueLoanInterestResponse, error)
+	RepayLoan(ctx context.Context, in *RepayLoanRequest, opts ...grpc.CallOption) (*RepayLoanResponse, error)
 	CreatePerformanceObligation(ctx context.Context, in *CreatePerformanceObligationRequest, opts ...grpc.CallOption) (*CreatePerformanceObligationResponse, error)
 	AllocateTransactionPrice(ctx context.Context, in *AllocateTransactionPriceRequest, opts ...grpc.CallOption) (*AllocateTransactionPriceResponse, error)
 	RecognizeRevenue(ctx context.Context, in *RecognizeRevenueRequest, opts ...grpc.CallOption) (*RecognizeRevenueResponse, error)
@@ -213,6 +219,36 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) CreateIntercompanyLoan(ctx context.Context, in *CreateIntercompanyLoanRequest, opts ...grpc.CallOption) (*CreateIntercompanyLoanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateIntercompanyLoanResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateIntercompanyLoan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) AccrueLoanInterest(ctx context.Context, in *AccrueLoanInterestRequest, opts ...grpc.CallOption) (*AccrueLoanInterestResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AccrueLoanInterestResponse)
+	err := c.cc.Invoke(ctx, FinanceService_AccrueLoanInterest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) RepayLoan(ctx context.Context, in *RepayLoanRequest, opts ...grpc.CallOption) (*RepayLoanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RepayLoanResponse)
+	err := c.cc.Invoke(ctx, FinanceService_RepayLoan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) CreatePerformanceObligation(ctx context.Context, in *CreatePerformanceObligationRequest, opts ...grpc.CallOption) (*CreatePerformanceObligationResponse, error) {
@@ -1119,6 +1155,9 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	CreateIntercompanyLoan(context.Context, *CreateIntercompanyLoanRequest) (*CreateIntercompanyLoanResponse, error)
+	AccrueLoanInterest(context.Context, *AccrueLoanInterestRequest) (*AccrueLoanInterestResponse, error)
+	RepayLoan(context.Context, *RepayLoanRequest) (*RepayLoanResponse, error)
 	CreatePerformanceObligation(context.Context, *CreatePerformanceObligationRequest) (*CreatePerformanceObligationResponse, error)
 	AllocateTransactionPrice(context.Context, *AllocateTransactionPriceRequest) (*AllocateTransactionPriceResponse, error)
 	RecognizeRevenue(context.Context, *RecognizeRevenueRequest) (*RecognizeRevenueResponse, error)
@@ -1219,6 +1258,15 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) CreateIntercompanyLoan(context.Context, *CreateIntercompanyLoanRequest) (*CreateIntercompanyLoanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateIntercompanyLoan not implemented")
+}
+func (UnimplementedFinanceServiceServer) AccrueLoanInterest(context.Context, *AccrueLoanInterestRequest) (*AccrueLoanInterestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AccrueLoanInterest not implemented")
+}
+func (UnimplementedFinanceServiceServer) RepayLoan(context.Context, *RepayLoanRequest) (*RepayLoanResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RepayLoan not implemented")
+}
 func (UnimplementedFinanceServiceServer) CreatePerformanceObligation(context.Context, *CreatePerformanceObligationRequest) (*CreatePerformanceObligationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreatePerformanceObligation not implemented")
 }
@@ -1508,6 +1556,60 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_CreateIntercompanyLoan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateIntercompanyLoanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateIntercompanyLoan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateIntercompanyLoan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateIntercompanyLoan(ctx, req.(*CreateIntercompanyLoanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_AccrueLoanInterest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccrueLoanInterestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).AccrueLoanInterest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_AccrueLoanInterest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).AccrueLoanInterest(ctx, req.(*AccrueLoanInterestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_RepayLoan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RepayLoanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).RepayLoan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_RepayLoan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).RepayLoan(ctx, req.(*RepayLoanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreatePerformanceObligation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3137,6 +3239,18 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateIntercompanyLoan",
+			Handler:    _FinanceService_CreateIntercompanyLoan_Handler,
+		},
+		{
+			MethodName: "AccrueLoanInterest",
+			Handler:    _FinanceService_AccrueLoanInterest_Handler,
+		},
+		{
+			MethodName: "RepayLoan",
+			Handler:    _FinanceService_RepayLoan_Handler,
+		},
 		{
 			MethodName: "CreatePerformanceObligation",
 			Handler:    _FinanceService_CreatePerformanceObligation_Handler,

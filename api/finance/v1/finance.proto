@@ -5,6 +5,9 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc CreateIntercompanyLoan(CreateIntercompanyLoanRequest) returns (CreateIntercompanyLoanResponse);
+  rpc AccrueLoanInterest(AccrueLoanInterestRequest) returns (AccrueLoanInterestResponse);
+  rpc RepayLoan(RepayLoanRequest) returns (RepayLoanResponse);
   rpc CreatePerformanceObligation(CreatePerformanceObligationRequest) returns (CreatePerformanceObligationResponse);
   rpc AllocateTransactionPrice(AllocateTransactionPriceRequest) returns (AllocateTransactionPriceResponse);
   rpc RecognizeRevenue(RecognizeRevenueRequest) returns (RecognizeRevenueResponse);
@@ -603,4 +606,55 @@ message RecognizeRevenueRequest {
 message RecognizeRevenueResponse {
   string journal_entry_id = 1;
   string revenue_recognised = 2;
+}
+
+// Intercompany Loans
+message IntercompanyLoan {
+  string id = 1;
+  string tenant_id = 2;
+  string loan_number = 3;
+  string lender_legal_entity = 4;
+  string borrower_legal_entity = 5;
+  string principal_amount = 6;
+  string interest_rate = 7;
+  string start_date = 8;
+  string maturity_date = 9;
+  string interest_accrued = 10;
+  string last_interest_accrual_date = 11;
+  string status = 12;
+  string repayment_amount = 13;
+}
+
+message CreateIntercompanyLoanRequest {
+  string loan_number = 1;
+  string lender_legal_entity = 2;
+  string borrower_legal_entity = 3;
+  string principal_amount = 4;
+  string interest_rate = 5;
+  string start_date = 6;
+  string maturity_date = 7;
+}
+
+message CreateIntercompanyLoanResponse { IntercompanyLoan loan = 1; }
+
+message AccrueLoanInterestRequest {
+  string loan_id = 1;
+  int32 period_year = 2;
+  int32 period_month = 3;
+}
+
+message AccrueLoanInterestResponse {
+  string journal_entry_id = 1;
+  string interest_amount = 2;
+}
+
+message RepayLoanRequest {
+  string loan_id = 1;
+  string payment_date = 2;
+  string amount = 3;  // repayment amount
+  string repayment_direction = 4; // "BorrowerPaysLender" or "LenderPaysBorrower" (for offset)
+}
+
+message RepayLoanResponse {
+  string journal_entry_id = 1;
 }
