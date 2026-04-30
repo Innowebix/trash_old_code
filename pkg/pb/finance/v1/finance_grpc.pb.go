@@ -19,6 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_CreatePerformanceObligation_FullMethodName   = "/finance.v1.FinanceService/CreatePerformanceObligation"
+	FinanceService_AllocateTransactionPrice_FullMethodName      = "/finance.v1.FinanceService/AllocateTransactionPrice"
+	FinanceService_RecognizeRevenue_FullMethodName              = "/finance.v1.FinanceService/RecognizeRevenue"
 	FinanceService_GenerateSAFT_FullMethodName                  = "/finance.v1.FinanceService/GenerateSAFT"
 	FinanceService_GenerateDunningLetters_FullMethodName        = "/finance.v1.FinanceService/GenerateDunningLetters"
 	FinanceService_TranslateBalanceSheet_FullMethodName         = "/finance.v1.FinanceService/TranslateBalanceSheet"
@@ -112,6 +115,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	CreatePerformanceObligation(ctx context.Context, in *CreatePerformanceObligationRequest, opts ...grpc.CallOption) (*CreatePerformanceObligationResponse, error)
+	AllocateTransactionPrice(ctx context.Context, in *AllocateTransactionPriceRequest, opts ...grpc.CallOption) (*AllocateTransactionPriceResponse, error)
+	RecognizeRevenue(ctx context.Context, in *RecognizeRevenueRequest, opts ...grpc.CallOption) (*RecognizeRevenueResponse, error)
 	GenerateSAFT(ctx context.Context, in *GenerateSAFTRequest, opts ...grpc.CallOption) (*GenerateSAFTResponse, error)
 	GenerateDunningLetters(ctx context.Context, in *GenerateDunningLettersRequest, opts ...grpc.CallOption) (*GenerateDunningLettersResponse, error)
 	TranslateBalanceSheet(ctx context.Context, in *TranslateBalanceSheetRequest, opts ...grpc.CallOption) (*TranslateBalanceSheetResponse, error)
@@ -207,6 +213,36 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) CreatePerformanceObligation(ctx context.Context, in *CreatePerformanceObligationRequest, opts ...grpc.CallOption) (*CreatePerformanceObligationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreatePerformanceObligationResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreatePerformanceObligation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) AllocateTransactionPrice(ctx context.Context, in *AllocateTransactionPriceRequest, opts ...grpc.CallOption) (*AllocateTransactionPriceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AllocateTransactionPriceResponse)
+	err := c.cc.Invoke(ctx, FinanceService_AllocateTransactionPrice_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) RecognizeRevenue(ctx context.Context, in *RecognizeRevenueRequest, opts ...grpc.CallOption) (*RecognizeRevenueResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RecognizeRevenueResponse)
+	err := c.cc.Invoke(ctx, FinanceService_RecognizeRevenue_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GenerateSAFT(ctx context.Context, in *GenerateSAFTRequest, opts ...grpc.CallOption) (*GenerateSAFTResponse, error) {
@@ -1083,6 +1119,9 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	CreatePerformanceObligation(context.Context, *CreatePerformanceObligationRequest) (*CreatePerformanceObligationResponse, error)
+	AllocateTransactionPrice(context.Context, *AllocateTransactionPriceRequest) (*AllocateTransactionPriceResponse, error)
+	RecognizeRevenue(context.Context, *RecognizeRevenueRequest) (*RecognizeRevenueResponse, error)
 	GenerateSAFT(context.Context, *GenerateSAFTRequest) (*GenerateSAFTResponse, error)
 	GenerateDunningLetters(context.Context, *GenerateDunningLettersRequest) (*GenerateDunningLettersResponse, error)
 	TranslateBalanceSheet(context.Context, *TranslateBalanceSheetRequest) (*TranslateBalanceSheetResponse, error)
@@ -1180,6 +1219,15 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) CreatePerformanceObligation(context.Context, *CreatePerformanceObligationRequest) (*CreatePerformanceObligationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreatePerformanceObligation not implemented")
+}
+func (UnimplementedFinanceServiceServer) AllocateTransactionPrice(context.Context, *AllocateTransactionPriceRequest) (*AllocateTransactionPriceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AllocateTransactionPrice not implemented")
+}
+func (UnimplementedFinanceServiceServer) RecognizeRevenue(context.Context, *RecognizeRevenueRequest) (*RecognizeRevenueResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RecognizeRevenue not implemented")
+}
 func (UnimplementedFinanceServiceServer) GenerateSAFT(context.Context, *GenerateSAFTRequest) (*GenerateSAFTResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GenerateSAFT not implemented")
 }
@@ -1460,6 +1508,60 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_CreatePerformanceObligation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePerformanceObligationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreatePerformanceObligation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreatePerformanceObligation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreatePerformanceObligation(ctx, req.(*CreatePerformanceObligationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_AllocateTransactionPrice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AllocateTransactionPriceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).AllocateTransactionPrice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_AllocateTransactionPrice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).AllocateTransactionPrice(ctx, req.(*AllocateTransactionPriceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_RecognizeRevenue_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecognizeRevenueRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).RecognizeRevenue(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_RecognizeRevenue_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).RecognizeRevenue(ctx, req.(*RecognizeRevenueRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GenerateSAFT_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3035,6 +3137,18 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreatePerformanceObligation",
+			Handler:    _FinanceService_CreatePerformanceObligation_Handler,
+		},
+		{
+			MethodName: "AllocateTransactionPrice",
+			Handler:    _FinanceService_AllocateTransactionPrice_Handler,
+		},
+		{
+			MethodName: "RecognizeRevenue",
+			Handler:    _FinanceService_RecognizeRevenue_Handler,
+		},
 		{
 			MethodName: "GenerateSAFT",
 			Handler:    _FinanceService_GenerateSAFT_Handler,
