@@ -19,6 +19,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GetReport_FullMethodName                     = "/finance.v1.FinanceService/GetReport"
+	FinanceService_CreateIntegrationProfile_FullMethodName      = "/finance.v1.FinanceService/CreateIntegrationProfile"
+	FinanceService_CreateIntegrationMapping_FullMethodName      = "/finance.v1.FinanceService/CreateIntegrationMapping"
+	FinanceService_CreateIntegrationJob_FullMethodName          = "/finance.v1.FinanceService/CreateIntegrationJob"
+	FinanceService_RunIntegrationJob_FullMethodName             = "/finance.v1.FinanceService/RunIntegrationJob"
+	FinanceService_ListIntegrationJobs_FullMethodName           = "/finance.v1.FinanceService/ListIntegrationJobs"
+	FinanceService_UploadInvoiceDocument_FullMethodName         = "/finance.v1.FinanceService/UploadInvoiceDocument"
+	FinanceService_GetOCRResult_FullMethodName                  = "/finance.v1.FinanceService/GetOCRResult"
+	FinanceService_AutoCreateInvoiceFromOCR_FullMethodName      = "/finance.v1.FinanceService/AutoCreateInvoiceFromOCR"
 	FinanceService_SendNotification_FullMethodName              = "/finance.v1.FinanceService/SendNotification"
 	FinanceService_ListNotifications_FullMethodName             = "/finance.v1.FinanceService/ListNotifications"
 	FinanceService_GenerateTaxFiling_FullMethodName             = "/finance.v1.FinanceService/GenerateTaxFiling"
@@ -121,6 +130,15 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GetReport(ctx context.Context, in *ReportRequest, opts ...grpc.CallOption) (*ReportResponse, error)
+	CreateIntegrationProfile(ctx context.Context, in *CreateIntegrationProfileRequest, opts ...grpc.CallOption) (*CreateIntegrationProfileResponse, error)
+	CreateIntegrationMapping(ctx context.Context, in *CreateIntegrationMappingRequest, opts ...grpc.CallOption) (*CreateIntegrationMappingResponse, error)
+	CreateIntegrationJob(ctx context.Context, in *CreateIntegrationJobRequest, opts ...grpc.CallOption) (*CreateIntegrationJobResponse, error)
+	RunIntegrationJob(ctx context.Context, in *RunIntegrationJobRequest, opts ...grpc.CallOption) (*RunIntegrationJobResponse, error)
+	ListIntegrationJobs(ctx context.Context, in *ListIntegrationJobsRequest, opts ...grpc.CallOption) (*ListIntegrationJobsResponse, error)
+	UploadInvoiceDocument(ctx context.Context, in *UploadInvoiceDocumentRequest, opts ...grpc.CallOption) (*UploadInvoiceDocumentResponse, error)
+	GetOCRResult(ctx context.Context, in *GetOCRResultRequest, opts ...grpc.CallOption) (*GetOCRResultResponse, error)
+	AutoCreateInvoiceFromOCR(ctx context.Context, in *AutoCreateInvoiceFromOCRRequest, opts ...grpc.CallOption) (*CreateSupplierInvoiceResponse, error)
 	SendNotification(ctx context.Context, in *SendNotificationRequest, opts ...grpc.CallOption) (*SendNotificationResponse, error)
 	ListNotifications(ctx context.Context, in *ListNotificationsRequest, opts ...grpc.CallOption) (*ListNotificationsResponse, error)
 	GenerateTaxFiling(ctx context.Context, in *GenerateTaxFilingRequest, opts ...grpc.CallOption) (*GenerateTaxFilingResponse, error)
@@ -225,6 +243,96 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GetReport(ctx context.Context, in *ReportRequest, opts ...grpc.CallOption) (*ReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateIntegrationProfile(ctx context.Context, in *CreateIntegrationProfileRequest, opts ...grpc.CallOption) (*CreateIntegrationProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateIntegrationProfileResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateIntegrationProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateIntegrationMapping(ctx context.Context, in *CreateIntegrationMappingRequest, opts ...grpc.CallOption) (*CreateIntegrationMappingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateIntegrationMappingResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateIntegrationMapping_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateIntegrationJob(ctx context.Context, in *CreateIntegrationJobRequest, opts ...grpc.CallOption) (*CreateIntegrationJobResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateIntegrationJobResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateIntegrationJob_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) RunIntegrationJob(ctx context.Context, in *RunIntegrationJobRequest, opts ...grpc.CallOption) (*RunIntegrationJobResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RunIntegrationJobResponse)
+	err := c.cc.Invoke(ctx, FinanceService_RunIntegrationJob_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ListIntegrationJobs(ctx context.Context, in *ListIntegrationJobsRequest, opts ...grpc.CallOption) (*ListIntegrationJobsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListIntegrationJobsResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ListIntegrationJobs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) UploadInvoiceDocument(ctx context.Context, in *UploadInvoiceDocumentRequest, opts ...grpc.CallOption) (*UploadInvoiceDocumentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UploadInvoiceDocumentResponse)
+	err := c.cc.Invoke(ctx, FinanceService_UploadInvoiceDocument_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GetOCRResult(ctx context.Context, in *GetOCRResultRequest, opts ...grpc.CallOption) (*GetOCRResultResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOCRResultResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GetOCRResult_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) AutoCreateInvoiceFromOCR(ctx context.Context, in *AutoCreateInvoiceFromOCRRequest, opts ...grpc.CallOption) (*CreateSupplierInvoiceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateSupplierInvoiceResponse)
+	err := c.cc.Invoke(ctx, FinanceService_AutoCreateInvoiceFromOCR_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) SendNotification(ctx context.Context, in *SendNotificationRequest, opts ...grpc.CallOption) (*SendNotificationResponse, error) {
@@ -1191,6 +1299,15 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GetReport(context.Context, *ReportRequest) (*ReportResponse, error)
+	CreateIntegrationProfile(context.Context, *CreateIntegrationProfileRequest) (*CreateIntegrationProfileResponse, error)
+	CreateIntegrationMapping(context.Context, *CreateIntegrationMappingRequest) (*CreateIntegrationMappingResponse, error)
+	CreateIntegrationJob(context.Context, *CreateIntegrationJobRequest) (*CreateIntegrationJobResponse, error)
+	RunIntegrationJob(context.Context, *RunIntegrationJobRequest) (*RunIntegrationJobResponse, error)
+	ListIntegrationJobs(context.Context, *ListIntegrationJobsRequest) (*ListIntegrationJobsResponse, error)
+	UploadInvoiceDocument(context.Context, *UploadInvoiceDocumentRequest) (*UploadInvoiceDocumentResponse, error)
+	GetOCRResult(context.Context, *GetOCRResultRequest) (*GetOCRResultResponse, error)
+	AutoCreateInvoiceFromOCR(context.Context, *AutoCreateInvoiceFromOCRRequest) (*CreateSupplierInvoiceResponse, error)
 	SendNotification(context.Context, *SendNotificationRequest) (*SendNotificationResponse, error)
 	ListNotifications(context.Context, *ListNotificationsRequest) (*ListNotificationsResponse, error)
 	GenerateTaxFiling(context.Context, *GenerateTaxFilingRequest) (*GenerateTaxFilingResponse, error)
@@ -1297,6 +1414,33 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GetReport(context.Context, *ReportRequest) (*ReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetReport not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateIntegrationProfile(context.Context, *CreateIntegrationProfileRequest) (*CreateIntegrationProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateIntegrationProfile not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateIntegrationMapping(context.Context, *CreateIntegrationMappingRequest) (*CreateIntegrationMappingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateIntegrationMapping not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateIntegrationJob(context.Context, *CreateIntegrationJobRequest) (*CreateIntegrationJobResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateIntegrationJob not implemented")
+}
+func (UnimplementedFinanceServiceServer) RunIntegrationJob(context.Context, *RunIntegrationJobRequest) (*RunIntegrationJobResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RunIntegrationJob not implemented")
+}
+func (UnimplementedFinanceServiceServer) ListIntegrationJobs(context.Context, *ListIntegrationJobsRequest) (*ListIntegrationJobsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListIntegrationJobs not implemented")
+}
+func (UnimplementedFinanceServiceServer) UploadInvoiceDocument(context.Context, *UploadInvoiceDocumentRequest) (*UploadInvoiceDocumentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UploadInvoiceDocument not implemented")
+}
+func (UnimplementedFinanceServiceServer) GetOCRResult(context.Context, *GetOCRResultRequest) (*GetOCRResultResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOCRResult not implemented")
+}
+func (UnimplementedFinanceServiceServer) AutoCreateInvoiceFromOCR(context.Context, *AutoCreateInvoiceFromOCRRequest) (*CreateSupplierInvoiceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AutoCreateInvoiceFromOCR not implemented")
+}
 func (UnimplementedFinanceServiceServer) SendNotification(context.Context, *SendNotificationRequest) (*SendNotificationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendNotification not implemented")
 }
@@ -1604,6 +1748,168 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GetReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetReport(ctx, req.(*ReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateIntegrationProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateIntegrationProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateIntegrationProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateIntegrationProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateIntegrationProfile(ctx, req.(*CreateIntegrationProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateIntegrationMapping_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateIntegrationMappingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateIntegrationMapping(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateIntegrationMapping_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateIntegrationMapping(ctx, req.(*CreateIntegrationMappingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateIntegrationJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateIntegrationJobRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateIntegrationJob(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateIntegrationJob_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateIntegrationJob(ctx, req.(*CreateIntegrationJobRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_RunIntegrationJob_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RunIntegrationJobRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).RunIntegrationJob(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_RunIntegrationJob_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).RunIntegrationJob(ctx, req.(*RunIntegrationJobRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ListIntegrationJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListIntegrationJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ListIntegrationJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ListIntegrationJobs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ListIntegrationJobs(ctx, req.(*ListIntegrationJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_UploadInvoiceDocument_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadInvoiceDocumentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).UploadInvoiceDocument(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_UploadInvoiceDocument_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).UploadInvoiceDocument(ctx, req.(*UploadInvoiceDocumentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GetOCRResult_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOCRResultRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GetOCRResult(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GetOCRResult_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GetOCRResult(ctx, req.(*GetOCRResultRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_AutoCreateInvoiceFromOCR_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AutoCreateInvoiceFromOCRRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).AutoCreateInvoiceFromOCR(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_AutoCreateInvoiceFromOCR_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).AutoCreateInvoiceFromOCR(ctx, req.(*AutoCreateInvoiceFromOCRRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_SendNotification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3341,6 +3647,42 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetReport",
+			Handler:    _FinanceService_GetReport_Handler,
+		},
+		{
+			MethodName: "CreateIntegrationProfile",
+			Handler:    _FinanceService_CreateIntegrationProfile_Handler,
+		},
+		{
+			MethodName: "CreateIntegrationMapping",
+			Handler:    _FinanceService_CreateIntegrationMapping_Handler,
+		},
+		{
+			MethodName: "CreateIntegrationJob",
+			Handler:    _FinanceService_CreateIntegrationJob_Handler,
+		},
+		{
+			MethodName: "RunIntegrationJob",
+			Handler:    _FinanceService_RunIntegrationJob_Handler,
+		},
+		{
+			MethodName: "ListIntegrationJobs",
+			Handler:    _FinanceService_ListIntegrationJobs_Handler,
+		},
+		{
+			MethodName: "UploadInvoiceDocument",
+			Handler:    _FinanceService_UploadInvoiceDocument_Handler,
+		},
+		{
+			MethodName: "GetOCRResult",
+			Handler:    _FinanceService_GetOCRResult_Handler,
+		},
+		{
+			MethodName: "AutoCreateInvoiceFromOCR",
+			Handler:    _FinanceService_AutoCreateInvoiceFromOCR_Handler,
+		},
 		{
 			MethodName: "SendNotification",
 			Handler:    _FinanceService_SendNotification_Handler,
