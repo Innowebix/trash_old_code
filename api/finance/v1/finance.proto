@@ -1057,3 +1057,15 @@ message TestConnectionResponse {
   string message = 2;
   string response_preview = 3;   // first 500 chars of the response
 }
+
+// ============================
+//       H C M   M O D U L E
+// ============================
+
+
+
+
+
+
+
+// ---------- CRUD for Departments ----------

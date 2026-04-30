@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package hcm.v1;
+option go_package = "github.com/innowebix/pkg/pb/hcm/v1;hcmv1";
+
+service HCMService {
+  rpc CreateDepartment(CreateDepartmentRequest) returns (CreateDepartmentResponse);
+  rpc ListDepartments(ListDepartmentsRequest) returns (ListDepartmentsResponse);
+  rpc CreatePosition(CreatePositionRequest) returns (CreatePositionResponse);
+  rpc ListPositions(ListPositionsRequest) returns (ListPositionsResponse);
+  rpc CreateEmployee(CreateEmployeeRequest) returns (CreateEmployeeResponse);
+  rpc ListEmployees(ListEmployeesRequest) returns (ListEmployeesResponse);
+  rpc CreateSalaryComponent(CreateSalaryComponentRequest) returns (CreateSalaryComponentResponse);
+  rpc ListSalaryComponents(ListSalaryComponentsRequest) returns (ListSalaryComponentsResponse);
+  rpc AssignEmployeeSalary(AssignEmployeeSalaryRequest) returns (AssignEmployeeSalaryResponse);
+  rpc ListEmployeeSalaries(ListEmployeeSalariesRequest) returns (ListEmployeeSalariesResponse);
+  rpc RunPayroll(RunPayrollRequest) returns (RunPayrollResponse);
+  rpc GetPayrollRun(GetPayrollRunRequest) returns (GetPayrollRunResponse);
+}
+
+message Department {
+  string id = 1; string tenant_id = 2; string department_code = 3; string department_name = 4;
+  string parent_department_id = 5; string manager_employee_id = 6; bool is_active = 7;
+}
+message CreateDepartmentRequest { string department_code = 1; string department_name = 2; string parent_department_id = 3; }
+message CreateDepartmentResponse { Department department = 1; }
+message ListDepartmentsRequest {}
+message ListDepartmentsResponse { repeated Department departments = 1; }
+
+message Position {
+  string id = 1; string tenant_id = 2; string position_code = 3; string position_title = 4;
+  string department_id = 5; string grade_level = 6; string salary_min = 7; string salary_max = 8; bool is_active = 9;
+}
+message CreatePositionRequest { string position_code = 1; string position_title = 2; string department_id = 3; string grade_level = 4; string salary_min = 5; string salary_max = 6; }
+message CreatePositionResponse { Position position = 1; }
+message ListPositionsRequest {}
+message ListPositionsResponse { repeated Position positions = 1; }
+
+message Employee {
+  string id = 1; string tenant_id = 2; string employee_code = 3; string first_name = 4; string last_name = 5;
+  string email = 6; string phone = 7; string hire_date = 8; string termination_date = 9;
+  string department_id = 10; string position_id = 11; string manager_id = 12; string employment_status = 13;
+  string payment_method = 14; string bank_account_number = 15; string tax_id = 16;
+}
+message CreateEmployeeRequest {
+  string employee_code = 1; string first_name = 2; string last_name = 3; string email = 4; string phone = 5;
+  string hire_date = 6; string department_id = 7; string position_id = 8; string manager_id = 9;
+  string payment_method = 10; string bank_account_number = 11; string tax_id = 12;
+}
+message CreateEmployeeResponse { Employee employee = 1; }
+message ListEmployeesRequest {}
+message ListEmployeesResponse { repeated Employee employees = 1; }
+
+message SalaryComponent {
+  string id = 1; string tenant_id = 2; string component_code = 3; string component_name = 4;
+  string component_type = 5; string calculation_rule = 6; bool is_taxable = 7; bool is_active = 8;
+}
+message CreateSalaryComponentRequest { string component_code = 1; string component_name = 2; string component_type = 3; string calculation_rule = 4; bool is_taxable = 5; }
+message CreateSalaryComponentResponse { SalaryComponent component = 1; }
+message ListSalaryComponentsRequest {}
+message ListSalaryComponentsResponse { repeated SalaryComponent components = 1; }
+
+message EmployeeSalary { string id = 1; string employee_id = 2; string component_id = 3; string amount = 4; string currency_code = 5; string effective_from = 6; string effective_to = 7; }
+message AssignEmployeeSalaryRequest { string employee_id = 1; string component_id = 2; string amount = 3; string effective_from = 4; string effective_to = 5; }
+message AssignEmployeeSalaryResponse { EmployeeSalary salary = 1; }
+message ListEmployeeSalariesRequest { string employee_id = 1; }
+message ListEmployeeSalariesResponse { repeated EmployeeSalary salaries = 1; }
+
+message PayrollRun { string id = 1; string tenant_id = 2; int32 period_year = 3; int32 period_month = 4; string run_date = 5; string status = 6; string journal_entry_id = 7; }
+message RunPayrollRequest { int32 period_year = 1; int32 period_month = 2; }
+message RunPayrollResponse { PayrollRun payroll_run = 1; }
+message GetPayrollRunRequest { string payroll_run_id = 1; }
+message PayrollLineDetail { string employee_id = 1; string employee_name = 2; string component_id = 3; string component_name = 4; string amount = 5; }
+message GetPayrollRunResponse { PayrollRun payroll_run = 1; repeated PayrollLineDetail lines = 2; }
