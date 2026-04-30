@@ -5,6 +5,8 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc SendNotification(SendNotificationRequest) returns (SendNotificationResponse);
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
   rpc GenerateTaxFiling(GenerateTaxFilingRequest) returns (GenerateTaxFilingResponse);
   rpc CreateIntercompanyLoan(CreateIntercompanyLoanRequest) returns (CreateIntercompanyLoanResponse);
   rpc AccrueLoanInterest(AccrueLoanInterestRequest) returns (AccrueLoanInterestResponse);
@@ -679,4 +681,39 @@ message TaxFilingSummary {
 
 message GenerateTaxFilingResponse {
   TaxFilingSummary filing = 1;
+}
+
+message Notification {
+  string id = 1;
+  string tenant_id = 2;
+  string template_id = 3;
+  string recipient_user_id = 4;
+  string entity_type = 5;
+  string entity_id = 6;
+  string subject = 7;
+  string body = 8;
+  string channel = 9;
+  string status = 10;
+  string sent_at = 11;
+  string created_at = 12;
+}
+
+message SendNotificationRequest {
+  string event_type = 1;
+  string entity_type = 2;
+  string entity_id = 3;
+  map<string, string> placeholders = 4;   // e.g., {"invoice_number":"INV-001","amount":"500.00"}
+}
+
+message SendNotificationResponse {
+  Notification notification = 1;
+}
+
+message ListNotificationsRequest {
+  string entity_type = 1;
+  string entity_id = 2;   // optional filter
+}
+
+message ListNotificationsResponse {
+  repeated Notification notifications = 1;
 }

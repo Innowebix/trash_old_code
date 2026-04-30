@@ -19,6 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_SendNotification_FullMethodName              = "/finance.v1.FinanceService/SendNotification"
+	FinanceService_ListNotifications_FullMethodName             = "/finance.v1.FinanceService/ListNotifications"
 	FinanceService_GenerateTaxFiling_FullMethodName             = "/finance.v1.FinanceService/GenerateTaxFiling"
 	FinanceService_CreateIntercompanyLoan_FullMethodName        = "/finance.v1.FinanceService/CreateIntercompanyLoan"
 	FinanceService_AccrueLoanInterest_FullMethodName            = "/finance.v1.FinanceService/AccrueLoanInterest"
@@ -119,6 +121,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	SendNotification(ctx context.Context, in *SendNotificationRequest, opts ...grpc.CallOption) (*SendNotificationResponse, error)
+	ListNotifications(ctx context.Context, in *ListNotificationsRequest, opts ...grpc.CallOption) (*ListNotificationsResponse, error)
 	GenerateTaxFiling(ctx context.Context, in *GenerateTaxFilingRequest, opts ...grpc.CallOption) (*GenerateTaxFilingResponse, error)
 	CreateIntercompanyLoan(ctx context.Context, in *CreateIntercompanyLoanRequest, opts ...grpc.CallOption) (*CreateIntercompanyLoanResponse, error)
 	AccrueLoanInterest(ctx context.Context, in *AccrueLoanInterestRequest, opts ...grpc.CallOption) (*AccrueLoanInterestResponse, error)
@@ -221,6 +225,26 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) SendNotification(ctx context.Context, in *SendNotificationRequest, opts ...grpc.CallOption) (*SendNotificationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SendNotificationResponse)
+	err := c.cc.Invoke(ctx, FinanceService_SendNotification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) ListNotifications(ctx context.Context, in *ListNotificationsRequest, opts ...grpc.CallOption) (*ListNotificationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListNotificationsResponse)
+	err := c.cc.Invoke(ctx, FinanceService_ListNotifications_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GenerateTaxFiling(ctx context.Context, in *GenerateTaxFilingRequest, opts ...grpc.CallOption) (*GenerateTaxFilingResponse, error) {
@@ -1167,6 +1191,8 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	SendNotification(context.Context, *SendNotificationRequest) (*SendNotificationResponse, error)
+	ListNotifications(context.Context, *ListNotificationsRequest) (*ListNotificationsResponse, error)
 	GenerateTaxFiling(context.Context, *GenerateTaxFilingRequest) (*GenerateTaxFilingResponse, error)
 	CreateIntercompanyLoan(context.Context, *CreateIntercompanyLoanRequest) (*CreateIntercompanyLoanResponse, error)
 	AccrueLoanInterest(context.Context, *AccrueLoanInterestRequest) (*AccrueLoanInterestResponse, error)
@@ -1271,6 +1297,12 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) SendNotification(context.Context, *SendNotificationRequest) (*SendNotificationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendNotification not implemented")
+}
+func (UnimplementedFinanceServiceServer) ListNotifications(context.Context, *ListNotificationsRequest) (*ListNotificationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListNotifications not implemented")
+}
 func (UnimplementedFinanceServiceServer) GenerateTaxFiling(context.Context, *GenerateTaxFilingRequest) (*GenerateTaxFilingResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GenerateTaxFiling not implemented")
 }
@@ -1572,6 +1604,42 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_SendNotification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendNotificationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).SendNotification(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_SendNotification_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).SendNotification(ctx, req.(*SendNotificationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_ListNotifications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListNotificationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).ListNotifications(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_ListNotifications_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).ListNotifications(ctx, req.(*ListNotificationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GenerateTaxFiling_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3273,6 +3341,14 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "SendNotification",
+			Handler:    _FinanceService_SendNotification_Handler,
+		},
+		{
+			MethodName: "ListNotifications",
+			Handler:    _FinanceService_ListNotifications_Handler,
+		},
 		{
 			MethodName: "GenerateTaxFiling",
 			Handler:    _FinanceService_GenerateTaxFiling_Handler,
