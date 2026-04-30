@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	financev1 "github.com/innowebix/pkg/pb/finance/v1"
 	"github.com/innowebix/pkg/auth"
+	financev1 "github.com/innowebix/pkg/pb/finance/v1"
 	"github.com/lib/pq"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -339,13 +339,12 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
 	s.setAuditUser(ctx)
-
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to begin transaction")
 	}
 	defer tx.Rollback()
-
+	
 	var supplierID, invStatus, totalAmountStr string
 	err = tx.QueryRowContext(ctx,
 		`SELECT supplier_id, status, COALESCE(total_amount::text,'0') FROM supplier_invoices
@@ -357,13 +356,9 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err := s.checkWorkflowApproved(ctx, tenantID, req.InvoiceId, "supplier_invoice"); err != nil {
 		return nil, err
 	}
-	if err := s.checkWorkflowApproved(ctx, tenantID, req.InvoiceId, "customer_invoice"); err != nil {
-		return nil, err
-	}
 	if invStatus != "Draft" {
 		return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
 	}
-
 	var apAccountID string
 	err = tx.QueryRowContext(ctx,
 		`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_type = 'Liability' AND is_control_account = true LIMIT 1`,
@@ -371,13 +366,11 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.FailedPrecondition, "no AP control account found")
 	}
-
 	_, err = tx.ExecContext(ctx,
 		`UPDATE supplier_invoices SET status = 'Approved', updated_at = now() WHERE id = $1`, req.InvoiceId)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to approve invoice")
 	}
-
 	var netAmountStr string
 	err = tx.QueryRowContext(ctx,
 		`SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
@@ -386,39 +379,38 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		netAmountStr = "0"
 	}
+	
 	netRat, _ := new(big.Rat).SetString(netAmountStr)
-
 	taxInfos, _ := s.determineTax(ctx, tenantID)
-	totalTaxRat := new(big.Rat)
+	
+	// --- CALL CASCADING TAX HERE ---
+	computedLines, totalTaxRat := s.computeCascadingTax(netRat, taxInfos)
+	
 	taxLines := make([]struct {
 		accountID string
 		amount    string
 	}, 0)
-	for _, ti := range taxInfos {
-		taxRateRat, _ := new(big.Rat).SetString(ti.TaxRate)
-		taxRat := new(big.Rat).Mul(netRat, taxRateRat)
-		taxRat.Quo(taxRat, big.NewRat(100, 1))
-		totalTaxRat.Add(totalTaxRat, taxRat)
-		taxStr := ratToDecimalString(taxRat)
+	
+	for i, cl := range computedLines {
 		var taxDebitAccountID string
-		if ti.IsRecoverable {
+		if taxInfos[i].IsRecoverable {
 			_ = tx.QueryRowContext(ctx,
 				`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_code = '1110' LIMIT 1`,
 				tenantID).Scan(&taxDebitAccountID)
 		}
 		if taxDebitAccountID == "" {
-			taxDebitAccountID = ti.TaxAccountID
+			taxDebitAccountID = cl.AccountID
 		}
 		taxLines = append(taxLines, struct {
 			accountID string
 			amount    string
-		}{taxDebitAccountID, taxStr})
+		}{taxDebitAccountID, ratToDecimalString(cl.Amount)})
 	}
-
+	
 	grossRat := new(big.Rat).Add(netRat, totalTaxRat)
 	grossAmount := ratToDecimalString(grossRat)
-
 	entryDate := time.Now().Format("2006-01-02")
+	
 	var entryNumber int64
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
@@ -428,7 +420,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to generate entry number")
 	}
-
 	var periodID string
 	err = tx.QueryRowContext(ctx,
 		`SELECT fp.id FROM fiscal_periods fp
@@ -438,7 +429,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.FailedPrecondition, "no open period for today")
 	}
-
 	var journalID string
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO journal_entries (tenant_id, entry_number, fiscal_period_id, entry_date, reference, description, source_type, source_id)
@@ -449,7 +439,7 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to create journal entry")
 	}
-
+	
 	// Credit AP
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
@@ -458,8 +448,7 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to insert AP credit line")
 	}
-
-	// Debit expense lines (using SQL arithmetic)
+	// Debit expense lines
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 		 SELECT $1, sil.account_id, (COALESCE(sil.quantity,0) * COALESCE(sil.unit_price,0)), 0, sil.description
@@ -469,15 +458,13 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to insert expense debit lines")
 	}
-
-	// Debit tax lines (multi‑tax)
+	// Debit tax lines (multitax)
 	for _, tl := range taxLines {
 		_, _ = tx.ExecContext(ctx,
 			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 			 VALUES ($1, $2, $3, 0, 'Input tax')`,
 			journalID, tl.accountID, tl.amount)
 	}
-
 	// Balance check
 	var dr, cr string
 	_ = tx.QueryRowContext(ctx,
@@ -488,7 +475,6 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if drRat.Cmp(crRat) != 0 {
 		return nil, status.Error(codes.InvalidArgument, "journal entry unbalanced")
 	}
-
 	// Post journal entry and update balances
 	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
 	if err != nil {
@@ -497,29 +483,26 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
 		 SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
-		        SUM(jel.debit_amount), SUM(jel.credit_amount)
+				SUM(jel.debit_amount), SUM(jel.credit_amount)
 		 FROM journal_entries je JOIN journal_entry_lines jel ON je.id = jel.journal_entry_id
 		 WHERE je.id = $1
 		 GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
 		 ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
-		    period_debit = account_balances.period_debit + EXCLUDED.period_debit,
-		    period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
+			period_debit = account_balances.period_debit + EXCLUDED.period_debit,
+			period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
 		journalID)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
-
 	_, err = tx.ExecContext(ctx,
 		`UPDATE supplier_invoices SET journal_entry_id = $1 WHERE id = $2`, journalID, req.InvoiceId)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to link journal entry")
 	}
-
 	s.logAudit(ctx, tx, "supplier_invoice", req.InvoiceId, "APPROVED", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
-
 	return &financev1.PostSupplierInvoiceResponse{JournalEntryId: journalID}, nil
 }
 
@@ -640,7 +623,7 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 		return nil, status.Error(codes.Internal, "failed to begin transaction")
 	}
 	defer tx.Rollback()
-
+	
 	var customerID, invStatus, totalAmountStr string
 	err = tx.QueryRowContext(ctx,
 		`SELECT customer_id, status, COALESCE(total_amount::text,'0') FROM customer_invoices
@@ -652,7 +635,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if invStatus != "Draft" {
 		return nil, status.Error(codes.FailedPrecondition, "invoice is not draft")
 	}
-
 	var arAccountID string
 	err = tx.QueryRowContext(ctx,
 		`SELECT id FROM chart_of_accounts WHERE tenant_id = $1 AND account_type = 'Asset' AND is_control_account = true LIMIT 1`,
@@ -660,13 +642,11 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.FailedPrecondition, "no AR control account found")
 	}
-
 	_, err = tx.ExecContext(ctx,
 		`UPDATE customer_invoices SET status = 'Sent', updated_at = now() WHERE id = $1`, req.InvoiceId)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to update invoice status")
 	}
-
 	var netAmountStr string
 	err = tx.QueryRowContext(ctx,
 		`SELECT COALESCE(SUM(COALESCE(quantity,0) * COALESCE(unit_price,0)), 0)::text
@@ -675,30 +655,29 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		netAmountStr = "0"
 	}
+	
 	netRat, _ := new(big.Rat).SetString(netAmountStr)
-
 	taxInfos, _ := s.determineTax(ctx, tenantID)
-	totalTaxRat := new(big.Rat)
+	
+	// --- CALL CASCADING TAX HERE ---
+	computedLines, totalTaxRat := s.computeCascadingTax(netRat, taxInfos)
+	
 	taxLines := make([]struct {
 		accountID string
 		amount    string
 	}, 0)
-	for _, ti := range taxInfos {
-		taxRateRat, _ := new(big.Rat).SetString(ti.TaxRate)
-		taxRat := new(big.Rat).Mul(netRat, taxRateRat)
-		taxRat.Quo(taxRat, big.NewRat(100, 1))
-		totalTaxRat.Add(totalTaxRat, taxRat)
-		taxStr := ratToDecimalString(taxRat)
+	
+	for _, cl := range computedLines {
 		taxLines = append(taxLines, struct {
 			accountID string
 			amount    string
-		}{ti.TaxAccountID, taxStr})
+		}{cl.AccountID, ratToDecimalString(cl.Amount)})
 	}
-
+	
 	grossRat := new(big.Rat).Add(netRat, totalTaxRat)
 	grossAmount := ratToDecimalString(grossRat)
-
 	entryDate := time.Now().Format("2006-01-02")
+	
 	var entryNumber int64
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO tenant_sequences (tenant_id, sequence_name, current_value)
@@ -717,7 +696,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.FailedPrecondition, "no open period for today")
 	}
-
 	var journalID string
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO journal_entries (tenant_id, entry_number, fiscal_period_id, entry_date, reference, description, source_type, source_id)
@@ -728,7 +706,7 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to create journal entry")
 	}
-
+	
 	// Debit AR
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
@@ -737,7 +715,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to insert AR debit line")
 	}
-
 	// Credit revenue lines
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
@@ -748,15 +725,13 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to insert revenue credit lines")
 	}
-
-	// Credit tax payable (multi‑tax)
+	// Credit tax payable (multitax)
 	for _, tl := range taxLines {
 		_, _ = tx.ExecContext(ctx,
 			`INSERT INTO journal_entry_lines (journal_entry_id, account_id, debit_amount, credit_amount, description)
 			 VALUES ($1, $2, 0, $3, 'Output tax')`,
 			journalID, tl.accountID, tl.amount)
 	}
-
 	// Balance check
 	var dr, cr string
 	_ = tx.QueryRowContext(ctx,
@@ -767,7 +742,6 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if drRat.Cmp(crRat) != 0 {
 		return nil, status.Error(codes.InvalidArgument, "journal entry unbalanced")
 	}
-
 	_, err = tx.ExecContext(ctx, `UPDATE journal_entries SET status = 'Posted', posted_at = now() WHERE id = $1`, journalID)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to mark journal entry posted")
@@ -775,29 +749,26 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO account_balances (tenant_id, account_id, fiscal_year, period_number, period_debit, period_credit)
 		 SELECT je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date)::int, EXTRACT(month FROM je.entry_date)::int,
-		        SUM(jel.debit_amount), SUM(jel.credit_amount)
+				SUM(jel.debit_amount), SUM(jel.credit_amount)
 		 FROM journal_entries je JOIN journal_entry_lines jel ON je.id = jel.journal_entry_id
 		 WHERE je.id = $1
 		 GROUP BY je.tenant_id, jel.account_id, EXTRACT(year FROM je.entry_date), EXTRACT(month FROM je.entry_date)
 		 ON CONFLICT (tenant_id, account_id, fiscal_year, period_number) DO UPDATE SET
-		    period_debit = account_balances.period_debit + EXCLUDED.period_debit,
-		    period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
+			period_debit = account_balances.period_debit + EXCLUDED.period_debit,
+			period_credit = account_balances.period_credit + EXCLUDED.period_credit`,
 		journalID)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to update balances")
 	}
-
 	_, err = tx.ExecContext(ctx,
 		`UPDATE customer_invoices SET journal_entry_id = $1 WHERE id = $2`, journalID, req.InvoiceId)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "failed to link journal entry")
 	}
-
 	s.logAudit(ctx, tx, "customer_invoice", req.InvoiceId, "SENT", nil, nil)
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
-
 	return &financev1.PostCustomerInvoiceResponse{JournalEntryId: journalID}, nil
 }
 

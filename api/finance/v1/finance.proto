@@ -5,6 +5,10 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GenerateSAFT(GenerateSAFTRequest) returns (GenerateSAFTResponse);
+  rpc GenerateDunningLetters(GenerateDunningLettersRequest) returns (GenerateDunningLettersResponse);
+  rpc TranslateBalanceSheet(TranslateBalanceSheetRequest) returns (TranslateBalanceSheetResponse);
+  rpc DisposeFixedAsset(DisposeFixedAssetRequest) returns (DisposeFixedAssetResponse);
   rpc GetTrialBalanceByDimension(TrialBalanceByDimensionRequest) returns (TrialBalanceByDimensionResponse);
   rpc CreateReportDefinition(CreateReportDefinitionRequest) returns (CreateReportDefinitionResponse);
   rpc GetCustomReport(GetCustomReportRequest) returns (GetCustomReportResponse);
@@ -501,3 +505,57 @@ message GetCustomReportRequest {
   map<string, string> param_values = 2;
 }
 message GetCustomReportResponse { string csv_data = 1; }
+
+message DisposeFixedAssetRequest {
+  string asset_id = 1;
+  string disposal_date = 2;
+  string proceeds = 3; // cash received
+}
+message DisposeFixedAssetResponse {
+  string journal_entry_id = 1;
+  string gain_loss = 2;
+}
+
+message TranslateBalanceSheetRequest {
+  string reporting_currency = 1;
+  string fiscal_year_id = 2;
+  int32 period_number = 3;
+}
+message TranslateBalanceSheetResponse {
+  string reporting_currency = 1;
+  repeated BalanceSheetLine translated_asset_lines = 2;
+  string translated_total_assets = 3;
+  repeated BalanceSheetLine translated_liability_lines = 4;
+  string translated_total_liabilities = 5;
+  repeated BalanceSheetLine translated_equity_lines = 6;
+  string translated_total_equity = 7;
+  string translation_adjustment = 8; // CTA
+}
+
+message GenerateDunningLettersRequest {
+  int32 overdue_days_threshold = 1; // e.g., 30
+}
+message DunningLetter {
+  string customer_id = 1;
+  string customer_name = 2;
+  repeated OverdueInvoice overdue_invoices = 3;
+  string total_overdue = 4;
+}
+message OverdueInvoice {
+  string invoice_id = 1;
+  string invoice_number = 2;
+  string invoice_date = 3;
+  string due_date = 4;
+  string outstanding_amount = 5;
+  int32 days_overdue = 6;
+}
+message GenerateDunningLettersResponse {
+  repeated DunningLetter letters = 1;
+}
+
+message GenerateSAFTRequest {
+  string fiscal_year_id = 1;
+}
+message GenerateSAFTResponse {
+  string saft_xml = 1;
+}

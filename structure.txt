@@ -12,6 +12,7 @@
 │       └── v1
 │           └── platform.proto
 ├── bin
+│   ├── finance
 │   ├── iam
 │   └── platform
 ├── cmd
@@ -27,18 +28,23 @@
 ├── internal
 │   ├── finance
 │   │   └── handler
+│   │       ├── asset_disposal.go
 │   │       ├── audit.go
+│   │       ├── balance_sheet_translation.go
 │   │       ├── bank_reconciliation.go
 │   │       ├── budgeting.go
 │   │       ├── cash_flow.go
 │   │       ├── cash_flow_indirect.go
+│   │       ├── coa_import.go
 │   │       ├── comparative_financials.go
 │   │       ├── debit_notes.go
 │   │       ├── deferred_revenue.go
 │   │       ├── drilldown.go
-│   │       ├── eliminations.go
+│   │       ├── dual_currency.go
+│   │       ├── dunning.go
 │   │       ├── financial_statements.go
 │   │       ├── fixed_assets.go
+│   │       ├── intercompany_eliminations.go
 │   │       ├── legal_entities.go
 │   │       ├── macrs.go
 │   │       ├── multi_currency.go
@@ -46,8 +52,11 @@
 │   │       ├── payment_runs.go
 │   │       ├── payment_terms.go
 │   │       ├── prepayments.go
+│   │       ├── reconciliation_report.go
 │   │       ├── recurring_journals.go
 │   │       ├── remaining_stubs.go
+│   │       ├── report_writer.go
+│   │       ├── saft.go
 │   │       ├── scheduler.go
 │   │       ├── server.go
 │   │       ├── server.go.save
@@ -55,8 +64,10 @@
 │   │       ├── suspense.go
 │   │       ├── tax_determination.go
 │   │       ├── tax_report.go
+│   │       ├── trial_balance_dimension.go
 │   │       ├── trial_balance_drilldown.go
-│   │       └── workflow.go
+│   │       ├── workflow.go
+│   │       └── year_end_close.go
 │   ├── iam
 │   │   └── handler
 │   │       └── server.go
@@ -94,7 +105,8 @@
 ├── pkg
 │   ├── auth
 │   │   ├── context.go
-│   │   └── interceptor.go
+│   │   ├── interceptor.go
+│   │   └── permission.go
 │   ├── config
 │   │   ├── config.go
 │   │   ├── finance_config.go
@@ -119,3 +131,4 @@
 ├── structure.txt
 └── tools.go
 
+257 directories, 535 files

@@ -19,6 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GenerateSAFT_FullMethodName                  = "/finance.v1.FinanceService/GenerateSAFT"
+	FinanceService_GenerateDunningLetters_FullMethodName        = "/finance.v1.FinanceService/GenerateDunningLetters"
+	FinanceService_TranslateBalanceSheet_FullMethodName         = "/finance.v1.FinanceService/TranslateBalanceSheet"
+	FinanceService_DisposeFixedAsset_FullMethodName             = "/finance.v1.FinanceService/DisposeFixedAsset"
 	FinanceService_GetTrialBalanceByDimension_FullMethodName    = "/finance.v1.FinanceService/GetTrialBalanceByDimension"
 	FinanceService_CreateReportDefinition_FullMethodName        = "/finance.v1.FinanceService/CreateReportDefinition"
 	FinanceService_GetCustomReport_FullMethodName               = "/finance.v1.FinanceService/GetCustomReport"
@@ -108,6 +112,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GenerateSAFT(ctx context.Context, in *GenerateSAFTRequest, opts ...grpc.CallOption) (*GenerateSAFTResponse, error)
+	GenerateDunningLetters(ctx context.Context, in *GenerateDunningLettersRequest, opts ...grpc.CallOption) (*GenerateDunningLettersResponse, error)
+	TranslateBalanceSheet(ctx context.Context, in *TranslateBalanceSheetRequest, opts ...grpc.CallOption) (*TranslateBalanceSheetResponse, error)
+	DisposeFixedAsset(ctx context.Context, in *DisposeFixedAssetRequest, opts ...grpc.CallOption) (*DisposeFixedAssetResponse, error)
 	GetTrialBalanceByDimension(ctx context.Context, in *TrialBalanceByDimensionRequest, opts ...grpc.CallOption) (*TrialBalanceByDimensionResponse, error)
 	CreateReportDefinition(ctx context.Context, in *CreateReportDefinitionRequest, opts ...grpc.CallOption) (*CreateReportDefinitionResponse, error)
 	GetCustomReport(ctx context.Context, in *GetCustomReportRequest, opts ...grpc.CallOption) (*GetCustomReportResponse, error)
@@ -199,6 +207,46 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GenerateSAFT(ctx context.Context, in *GenerateSAFTRequest, opts ...grpc.CallOption) (*GenerateSAFTResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GenerateSAFTResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GenerateSAFT_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GenerateDunningLetters(ctx context.Context, in *GenerateDunningLettersRequest, opts ...grpc.CallOption) (*GenerateDunningLettersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GenerateDunningLettersResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GenerateDunningLetters_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) TranslateBalanceSheet(ctx context.Context, in *TranslateBalanceSheetRequest, opts ...grpc.CallOption) (*TranslateBalanceSheetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TranslateBalanceSheetResponse)
+	err := c.cc.Invoke(ctx, FinanceService_TranslateBalanceSheet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) DisposeFixedAsset(ctx context.Context, in *DisposeFixedAssetRequest, opts ...grpc.CallOption) (*DisposeFixedAssetResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DisposeFixedAssetResponse)
+	err := c.cc.Invoke(ctx, FinanceService_DisposeFixedAsset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GetTrialBalanceByDimension(ctx context.Context, in *TrialBalanceByDimensionRequest, opts ...grpc.CallOption) (*TrialBalanceByDimensionResponse, error) {
@@ -1035,6 +1083,10 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GenerateSAFT(context.Context, *GenerateSAFTRequest) (*GenerateSAFTResponse, error)
+	GenerateDunningLetters(context.Context, *GenerateDunningLettersRequest) (*GenerateDunningLettersResponse, error)
+	TranslateBalanceSheet(context.Context, *TranslateBalanceSheetRequest) (*TranslateBalanceSheetResponse, error)
+	DisposeFixedAsset(context.Context, *DisposeFixedAssetRequest) (*DisposeFixedAssetResponse, error)
 	GetTrialBalanceByDimension(context.Context, *TrialBalanceByDimensionRequest) (*TrialBalanceByDimensionResponse, error)
 	CreateReportDefinition(context.Context, *CreateReportDefinitionRequest) (*CreateReportDefinitionResponse, error)
 	GetCustomReport(context.Context, *GetCustomReportRequest) (*GetCustomReportResponse, error)
@@ -1128,6 +1180,18 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GenerateSAFT(context.Context, *GenerateSAFTRequest) (*GenerateSAFTResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateSAFT not implemented")
+}
+func (UnimplementedFinanceServiceServer) GenerateDunningLetters(context.Context, *GenerateDunningLettersRequest) (*GenerateDunningLettersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateDunningLetters not implemented")
+}
+func (UnimplementedFinanceServiceServer) TranslateBalanceSheet(context.Context, *TranslateBalanceSheetRequest) (*TranslateBalanceSheetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TranslateBalanceSheet not implemented")
+}
+func (UnimplementedFinanceServiceServer) DisposeFixedAsset(context.Context, *DisposeFixedAssetRequest) (*DisposeFixedAssetResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DisposeFixedAsset not implemented")
+}
 func (UnimplementedFinanceServiceServer) GetTrialBalanceByDimension(context.Context, *TrialBalanceByDimensionRequest) (*TrialBalanceByDimensionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTrialBalanceByDimension not implemented")
 }
@@ -1396,6 +1460,78 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GenerateSAFT_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateSAFTRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GenerateSAFT(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GenerateSAFT_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GenerateSAFT(ctx, req.(*GenerateSAFTRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GenerateDunningLetters_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateDunningLettersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GenerateDunningLetters(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GenerateDunningLetters_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GenerateDunningLetters(ctx, req.(*GenerateDunningLettersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_TranslateBalanceSheet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TranslateBalanceSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).TranslateBalanceSheet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_TranslateBalanceSheet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).TranslateBalanceSheet(ctx, req.(*TranslateBalanceSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_DisposeFixedAsset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisposeFixedAssetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).DisposeFixedAsset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_DisposeFixedAsset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).DisposeFixedAsset(ctx, req.(*DisposeFixedAssetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GetTrialBalanceByDimension_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2899,6 +3035,22 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GenerateSAFT",
+			Handler:    _FinanceService_GenerateSAFT_Handler,
+		},
+		{
+			MethodName: "GenerateDunningLetters",
+			Handler:    _FinanceService_GenerateDunningLetters_Handler,
+		},
+		{
+			MethodName: "TranslateBalanceSheet",
+			Handler:    _FinanceService_TranslateBalanceSheet_Handler,
+		},
+		{
+			MethodName: "DisposeFixedAsset",
+			Handler:    _FinanceService_DisposeFixedAsset_Handler,
+		},
 		{
 			MethodName: "GetTrialBalanceByDimension",
 			Handler:    _FinanceService_GetTrialBalanceByDimension_Handler,
