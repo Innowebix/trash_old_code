@@ -54,7 +54,6 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
 
-	// Supported report codes
 	var assetSectionName, liabSectionName, reportName string
 	switch req.ReportCode {
 	case "FR_BALANCE_SHEET":
@@ -69,18 +68,36 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 		assetSectionName = "AKTIVA (Vermögen)"
 		liabSectionName = "PASSIVA (Kapital)"
 		reportName = "Bilanz (German HGB Balance Sheet)"
+	case "JP_BALANCE_SHEET":
+		assetSectionName = "資産の部 (ASSETS)"
+		liabSectionName = "負債及び純資産の部 (LIABILITIES & NET ASSETS)"
+		reportName = "貸借対照表 (Japan J-GAAP Balance Sheet)"
+	case "IN_BALANCE_SHEET":
+		assetSectionName = "ASSETS (Schedule III)"
+		liabSectionName = "EQUITY & LIABILITIES (Schedule III)"
+		reportName = "Balance Sheet (India Ind AS)"
+	case "AU_BALANCE_SHEET":
+		assetSectionName = "ASSETS"
+		liabSectionName = "LIABILITIES & EQUITY"
+		reportName = "Statement of Financial Position (Australia AASB)"
+	case "BR_BALANCE_SHEET":
+		assetSectionName = "ATIVO"
+		liabSectionName = "PASSIVO + PATRIMÔNIO LÍQUIDO"
+		reportName = "Balanço Patrimonial (Brazil CPC)"
+	case "MX_BALANCE_SHEET":
+		assetSectionName = "ACTIVO"
+		liabSectionName = "PASIVO + CAPITAL CONTABLE"
+		reportName = "Estado de Situación Financiera (Mexico NIF)"
 	default:
-		return nil, status.Error(codes.Unimplemented, "only FR_BALANCE_SHEET, UK_BALANCE_SHEET, DE_BALANCE_SHEET are implemented")
+		return nil, status.Error(codes.Unimplemented, "only FR, UK, DE, JP, IN, AU, BR, MX balance sheets are implemented")
 	}
 
-	// Get the GAAP profile
 	var profileCode string
 	err := s.DB.QueryRowContext(ctx, `SELECT profile_code FROM gaap_profiles WHERE id = $1 AND tenant_id = $2`, req.GaapProfileId, tenantID).Scan(&profileCode)
 	if err != nil {
 		return nil, status.Error(codes.NotFound, "GAAP profile not found")
 	}
 
-	// Fetch all statutory codes with aggregate local balances for the given period
 	rows, err := s.DB.QueryContext(ctx, `
 		SELECT scm.statutory_code, COALESCE(scm.statutory_label, ''), scm.balance_type,
 		       COALESCE(SUM(COALESCE(ab.period_debit,0) - COALESCE(ab.period_credit,0)), 0)::text
@@ -96,7 +113,6 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 	}
 	defer rows.Close()
 
-	// Organize into sections
 	assetLines := []*financev1.StatutoryReportLine{}
 	liabLines := []*financev1.StatutoryReportLine{}
 	totalAsset := new(big.Rat)
