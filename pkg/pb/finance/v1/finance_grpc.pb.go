@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_GenerateTaxFiling_FullMethodName             = "/finance.v1.FinanceService/GenerateTaxFiling"
 	FinanceService_CreateIntercompanyLoan_FullMethodName        = "/finance.v1.FinanceService/CreateIntercompanyLoan"
 	FinanceService_AccrueLoanInterest_FullMethodName            = "/finance.v1.FinanceService/AccrueLoanInterest"
 	FinanceService_RepayLoan_FullMethodName                     = "/finance.v1.FinanceService/RepayLoan"
@@ -118,6 +119,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	GenerateTaxFiling(ctx context.Context, in *GenerateTaxFilingRequest, opts ...grpc.CallOption) (*GenerateTaxFilingResponse, error)
 	CreateIntercompanyLoan(ctx context.Context, in *CreateIntercompanyLoanRequest, opts ...grpc.CallOption) (*CreateIntercompanyLoanResponse, error)
 	AccrueLoanInterest(ctx context.Context, in *AccrueLoanInterestRequest, opts ...grpc.CallOption) (*AccrueLoanInterestResponse, error)
 	RepayLoan(ctx context.Context, in *RepayLoanRequest, opts ...grpc.CallOption) (*RepayLoanResponse, error)
@@ -219,6 +221,16 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) GenerateTaxFiling(ctx context.Context, in *GenerateTaxFilingRequest, opts ...grpc.CallOption) (*GenerateTaxFilingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GenerateTaxFilingResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GenerateTaxFiling_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) CreateIntercompanyLoan(ctx context.Context, in *CreateIntercompanyLoanRequest, opts ...grpc.CallOption) (*CreateIntercompanyLoanResponse, error) {
@@ -1155,6 +1167,7 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	GenerateTaxFiling(context.Context, *GenerateTaxFilingRequest) (*GenerateTaxFilingResponse, error)
 	CreateIntercompanyLoan(context.Context, *CreateIntercompanyLoanRequest) (*CreateIntercompanyLoanResponse, error)
 	AccrueLoanInterest(context.Context, *AccrueLoanInterestRequest) (*AccrueLoanInterestResponse, error)
 	RepayLoan(context.Context, *RepayLoanRequest) (*RepayLoanResponse, error)
@@ -1258,6 +1271,9 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) GenerateTaxFiling(context.Context, *GenerateTaxFilingRequest) (*GenerateTaxFilingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateTaxFiling not implemented")
+}
 func (UnimplementedFinanceServiceServer) CreateIntercompanyLoan(context.Context, *CreateIntercompanyLoanRequest) (*CreateIntercompanyLoanResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateIntercompanyLoan not implemented")
 }
@@ -1556,6 +1572,24 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_GenerateTaxFiling_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateTaxFilingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GenerateTaxFiling(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GenerateTaxFiling_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GenerateTaxFiling(ctx, req.(*GenerateTaxFilingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreateIntercompanyLoan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3239,6 +3273,10 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GenerateTaxFiling",
+			Handler:    _FinanceService_GenerateTaxFiling_Handler,
+		},
 		{
 			MethodName: "CreateIntercompanyLoan",
 			Handler:    _FinanceService_CreateIntercompanyLoan_Handler,

@@ -5,6 +5,7 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc GenerateTaxFiling(GenerateTaxFilingRequest) returns (GenerateTaxFilingResponse);
   rpc CreateIntercompanyLoan(CreateIntercompanyLoanRequest) returns (CreateIntercompanyLoanResponse);
   rpc AccrueLoanInterest(AccrueLoanInterestRequest) returns (AccrueLoanInterestResponse);
   rpc RepayLoan(RepayLoanRequest) returns (RepayLoanResponse);
@@ -657,4 +658,25 @@ message RepayLoanRequest {
 
 message RepayLoanResponse {
   string journal_entry_id = 1;
+}
+
+message GenerateTaxFilingRequest {
+  string country_code = 1;      // e.g., "US", "GB"
+  int32 fiscal_year = 2;
+  int32 period_number = 3;
+}
+
+message TaxFilingSummary {
+  string filing_id = 1;
+  string country_code = 2;
+  string country_name = 3;
+  string reporting_period = 4;
+  string output_tax = 5;
+  string input_tax = 6;
+  string net_tax = 7;
+  string filing_json = 8;      // full structured report
+}
+
+message GenerateTaxFilingResponse {
+  TaxFilingSummary filing = 1;
 }
