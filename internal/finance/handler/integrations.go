@@ -1,12 +1,7 @@
 package handler
 
 import (
-	"bytes"
 	"context"
-	"fmt"
-	"io"
-	"net/http"
-	"time"
 
 	"github.com/innowebix/pkg/auth"
 	financev1 "github.com/innowebix/pkg/pb/finance/v1"
@@ -91,38 +86,35 @@ func (s *FinanceServer) RunIntegrationJob(ctx context.Context, req *financev1.Ru
 		return nil, status.Error(codes.NotFound, "job not found")
 	}
 
-	// Simulate the actual HTTP call – here we just log and return a mock response
+	// Build integration profile object
+	var prof financev1.IntegrationProfile
+	_ = s.DB.QueryRowContext(ctx, `
+		SELECT id, tenant_id, profile_name, connector_type, COALESCE(base_url,''), auth_type, COALESCE(auth_credentials::text,'{}'), COALESCE(headers::text,'{}')
+		FROM integration_profiles WHERE id = $1`, profileID).Scan(&prof.Id, &prof.TenantId, &prof.ProfileName, &prof.ConnectorType, &prof.BaseUrl, &prof.AuthType, &prof.AuthCredentials, &prof.Headers)
+
 	payload := req.Payload
 	if payload == "" {
-		payload = "{}" // if no payload provided, send empty JSON
+		payload = "{}"
 	}
 
-	// Build the request (actual implementation would use OAuth tokens, etc.)
-	httpReq, err := http.NewRequestWithContext(ctx, "POST", baseURL+"/api/"+entityType, bytes.NewBufferString(payload))
-	if err != nil {
-		return nil, status.Error(codes.Internal, "failed to build HTTP request")
+	// Dispatch to connector
+	var responseBody string
+	var callErr error
+	switch connType {
+	case "SAP_S4HANA":
+		responseBody, callErr = s.callSAPOData(ctx, &prof, payload)
+	case "ORACLE_FUSION":
+		responseBody, callErr = s.callOracleFusion(ctx, &prof, payload)
+	case "NETSUITE":
+		responseBody, callErr = s.callNetSuiteSOAP(ctx, &prof, payload)
+	default:
+		return nil, status.Error(codes.Unimplemented, "connector type not supported")
 	}
-	httpReq.Header.Set("Content-Type", "application/json")
-	// Simulate adding auth headers
-	httpReq.Header.Set("Authorization", "Bearer mock-token")
 
-	// Perform the call (in production, use a proper HTTP client with timeouts)
-	client := &http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Do(httpReq)
-	var respBody string
-	var respStatus string
-	if err != nil {
+	respStatus := "success"
+	if callErr != nil {
 		respStatus = "failed"
-		respBody = fmt.Sprintf(`{"error":"%v"}`, err)
-	} else {
-		defer resp.Body.Close()
-		bodyBytes, _ := io.ReadAll(resp.Body)
-		respBody = string(bodyBytes)
-		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-			respStatus = "success"
-		} else {
-			respStatus = "failed"
-		}
+		responseBody = callErr.Error()
 	}
 
 	// Log the result
@@ -131,7 +123,7 @@ func (s *FinanceServer) RunIntegrationJob(ctx context.Context, req *financev1.Ru
 		INSERT INTO integration_logs (tenant_id, job_id, run_at, status, records_processed, response_payload)
 		VALUES ($1, $2, now(), $3, 1, $4)
 		RETURNING id`,
-		tenantID, req.JobId, respStatus, respBody).Scan(&logID)
+		tenantID, req.JobId, respStatus, responseBody).Scan(&logID)
 
 	// Update job last run status
 	s.DB.ExecContext(ctx, `UPDATE integration_jobs SET last_run_at = now(), last_status = $1 WHERE id = $2`, respStatus, req.JobId)
@@ -139,9 +131,12 @@ func (s *FinanceServer) RunIntegrationJob(ctx context.Context, req *financev1.Ru
 	return &financev1.RunIntegrationJobResponse{
 		LogId:           logID,
 		Status:          respStatus,
-		ResponsePayload: respBody,
+		ResponsePayload: responseBody,
 	}, nil
 }
+
+// Old RunIntegrationJob continued (but we replaced it entirely)
+
 
 func (s *FinanceServer) ListIntegrationJobs(ctx context.Context, req *financev1.ListIntegrationJobsRequest) (*financev1.ListIntegrationJobsResponse, error) {
 	tenantID := auth.GetTenantID(ctx)
@@ -164,4 +159,51 @@ func (s *FinanceServer) ListIntegrationJobs(ctx context.Context, req *financev1.
 		jobs = append(jobs, &j)
 	}
 	return &financev1.ListIntegrationJobsResponse{Jobs: jobs}, nil
+}
+
+// TestConnection validates credentials against the external system.
+func (s *FinanceServer) TestConnection(ctx context.Context, req *financev1.TestConnectionRequest) (*financev1.TestConnectionResponse, error) {
+	tenantID := auth.GetTenantID(ctx)
+	if tenantID == "" {
+		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
+	}
+
+	// Fetch profile
+	var prof financev1.IntegrationProfile
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT id, tenant_id, profile_name, connector_type, COALESCE(base_url,''), auth_type, COALESCE(auth_credentials::text,'{}'), COALESCE(headers::text,'{}')
+		FROM integration_profiles WHERE id = $1 AND tenant_id = $2`,
+		req.ProfileId, tenantID).Scan(&prof.Id, &prof.TenantId, &prof.ProfileName, &prof.ConnectorType, &prof.BaseUrl, &prof.AuthType, &prof.AuthCredentials, &prof.Headers)
+	if err != nil {
+		return nil, status.Error(codes.NotFound, "profile not found")
+	}
+
+	var responseBody string
+	switch prof.ConnectorType {
+	case "SAP_S4HANA":
+		responseBody, err = s.callSAPOData(ctx, &prof, `{"$top":1}`) // just fetch one row to test
+	case "ORACLE_FUSION":
+		responseBody, err = s.callOracleFusion(ctx, &prof, `{"limit":1}`)
+	case "NETSUITE":
+		responseBody, err = s.callNetSuiteSOAP(ctx, &prof, `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><getServerTime/></soapenv:Body></soapenv:Envelope>`)
+	default:
+		return nil, status.Error(codes.Unimplemented, "connector type not supported")
+	}
+
+	preview := responseBody
+	if len(preview) > 500 {
+		preview = preview[:500] + "..."
+	}
+
+	success := err == nil
+	msg := "connection successful"
+	if err != nil {
+		msg = err.Error()
+	}
+
+	return &financev1.TestConnectionResponse{
+		Success:         success,
+		Message:         msg,
+		ResponsePreview: preview,
+	}, nil
 }

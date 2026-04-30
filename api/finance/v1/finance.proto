@@ -5,6 +5,7 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc TestConnection(TestConnectionRequest) returns (TestConnectionResponse);
   rpc SuggestCashApplication(SuggestCashApplicationRequest) returns (SuggestCashApplicationResponse);
   rpc AutoApplyCash(AutoApplyCashRequest) returns (AutoApplyCashResponse);
   rpc CreateGAAPProfile(CreateGAAPProfileRequest) returns (CreateGAAPProfileResponse);
@@ -1041,4 +1042,14 @@ message AutoApplyCashRequest {
 
 message AutoApplyCashResponse {
   string journal_entry_id = 1;
+}
+
+message TestConnectionRequest {
+  string profile_id = 1;
+}
+
+message TestConnectionResponse {
+  bool success = 1;
+  string message = 2;
+  string response_preview = 3;   // first 500 chars of the response
 }
