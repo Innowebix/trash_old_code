@@ -22,6 +22,7 @@ import (
 	financev1 "github.com/innowebix/pkg/pb/finance/v1"
 	_ "github.com/lib/pq"
 	"google.golang.org/grpc"
+	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
 	"google.golang.org/grpc/health"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/reflection"
@@ -86,8 +87,11 @@ func main() {
 	authInterceptor := auth.NewAuthInterceptor(jwtSecret, db)
 
 	grpcServer := grpc.NewServer(
-		grpc.UnaryInterceptor(telemetry.UnaryInterceptor()),
-		grpc.ChainUnaryInterceptor(authInterceptor.Unary()),
+		grpc.UnaryInterceptor(grpc_middleware.ChainUnaryServer(
+			telemetry.UnaryInterceptor(),
+			handler.CombinedUnaryInterceptor,
+			authInterceptor.Unary(),
+		)),
 	)
 	financeServer := handler.NewFinanceServer(db)
 	financev1.RegisterFinanceServiceServer(grpcServer, financeServer)
