@@ -5,6 +5,9 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc CreateGAAPProfile(CreateGAAPProfileRequest) returns (CreateGAAPProfileResponse);
+  rpc CreateStatutoryMapping(CreateStatutoryMappingRequest) returns (CreateStatutoryMappingResponse);
+  rpc GenerateStatutoryReport(StatutoryReportRequest) returns (StatutoryReportResponse);
   rpc CreateTaxRegistration(CreateTaxRegistrationRequest) returns (CreateTaxRegistrationResponse);
   rpc CreateTaxExemption(CreateTaxExemptionRequest) returns (CreateTaxExemptionResponse);
   rpc GenerateComplianceTaxFiling(GenerateComplianceTaxFilingRequest) returns (GenerateComplianceTaxFilingResponse);
@@ -940,4 +943,70 @@ message GenerateComplianceTaxFilingRequest {
 message GenerateComplianceTaxFilingResponse {
   string filing_json = 1;          // jurisdiction‑specific format
   string simulated_submission_status = 2;
+}
+
+message GAAPProfile {
+  string id = 1;
+  string tenant_id = 2;
+  string profile_code = 3;
+  string profile_name = 4;
+  string country_code = 5;
+  string currency = 6;
+  bool is_active = 7;
+}
+
+message StatutoryCOAMapping {
+  string id = 1;
+  string tenant_id = 2;
+  string gaap_profile_id = 3;
+  string local_account_id = 4;
+  string statutory_code = 5;
+  string statutory_label = 6;
+  string balance_type = 7;
+}
+
+message CreateGAAPProfileRequest {
+  string profile_code = 1;
+  string profile_name = 2;
+  string country_code = 3;
+  string currency = 4;
+}
+
+message CreateGAAPProfileResponse { GAAPProfile profile = 1; }
+
+message CreateStatutoryMappingRequest {
+  string gaap_profile_id = 1;
+  string local_account_id = 2;
+  string statutory_code = 3;
+  string statutory_label = 4;
+  string balance_type = 5;
+}
+
+message CreateStatutoryMappingResponse { StatutoryCOAMapping mapping = 1; }
+
+message StatutoryReportRequest {
+  string gaap_profile_id = 1;
+  string report_code = 2;       // e.g., 'FR_BALANCE_SHEET'
+  string fiscal_year_id = 3;
+  int32 period_number = 4;
+}
+
+message StatutoryReportLine {
+  string statutory_code = 1;
+  string statutory_label = 2;
+  string amount = 3;
+}
+
+message StatutoryReportSection {
+  string section_name = 1;      // e.g., 'ACTIF', 'PASSIF'
+  repeated StatutoryReportLine lines = 2;
+  string section_total = 3;
+}
+
+message StatutoryReportResponse {
+  string gaap_profile_code = 1;
+  string report_name = 2;
+  repeated StatutoryReportSection sections = 3;
+  string total_actif = 4;
+  string total_passif = 5;
 }
