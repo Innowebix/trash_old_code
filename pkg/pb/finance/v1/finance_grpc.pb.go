@@ -19,6 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_SuggestCashApplication_FullMethodName        = "/finance.v1.FinanceService/SuggestCashApplication"
+	FinanceService_AutoApplyCash_FullMethodName                 = "/finance.v1.FinanceService/AutoApplyCash"
 	FinanceService_CreateGAAPProfile_FullMethodName             = "/finance.v1.FinanceService/CreateGAAPProfile"
 	FinanceService_CreateStatutoryMapping_FullMethodName        = "/finance.v1.FinanceService/CreateStatutoryMapping"
 	FinanceService_GenerateStatutoryReport_FullMethodName       = "/finance.v1.FinanceService/GenerateStatutoryReport"
@@ -136,6 +138,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	SuggestCashApplication(ctx context.Context, in *SuggestCashApplicationRequest, opts ...grpc.CallOption) (*SuggestCashApplicationResponse, error)
+	AutoApplyCash(ctx context.Context, in *AutoApplyCashRequest, opts ...grpc.CallOption) (*AutoApplyCashResponse, error)
 	CreateGAAPProfile(ctx context.Context, in *CreateGAAPProfileRequest, opts ...grpc.CallOption) (*CreateGAAPProfileResponse, error)
 	CreateStatutoryMapping(ctx context.Context, in *CreateStatutoryMappingRequest, opts ...grpc.CallOption) (*CreateStatutoryMappingResponse, error)
 	GenerateStatutoryReport(ctx context.Context, in *StatutoryReportRequest, opts ...grpc.CallOption) (*StatutoryReportResponse, error)
@@ -255,6 +259,26 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) SuggestCashApplication(ctx context.Context, in *SuggestCashApplicationRequest, opts ...grpc.CallOption) (*SuggestCashApplicationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SuggestCashApplicationResponse)
+	err := c.cc.Invoke(ctx, FinanceService_SuggestCashApplication_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) AutoApplyCash(ctx context.Context, in *AutoApplyCashRequest, opts ...grpc.CallOption) (*AutoApplyCashResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AutoApplyCashResponse)
+	err := c.cc.Invoke(ctx, FinanceService_AutoApplyCash_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) CreateGAAPProfile(ctx context.Context, in *CreateGAAPProfileRequest, opts ...grpc.CallOption) (*CreateGAAPProfileResponse, error) {
@@ -1371,6 +1395,8 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	SuggestCashApplication(context.Context, *SuggestCashApplicationRequest) (*SuggestCashApplicationResponse, error)
+	AutoApplyCash(context.Context, *AutoApplyCashRequest) (*AutoApplyCashResponse, error)
 	CreateGAAPProfile(context.Context, *CreateGAAPProfileRequest) (*CreateGAAPProfileResponse, error)
 	CreateStatutoryMapping(context.Context, *CreateStatutoryMappingRequest) (*CreateStatutoryMappingResponse, error)
 	GenerateStatutoryReport(context.Context, *StatutoryReportRequest) (*StatutoryReportResponse, error)
@@ -1492,6 +1518,12 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) SuggestCashApplication(context.Context, *SuggestCashApplicationRequest) (*SuggestCashApplicationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SuggestCashApplication not implemented")
+}
+func (UnimplementedFinanceServiceServer) AutoApplyCash(context.Context, *AutoApplyCashRequest) (*AutoApplyCashResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AutoApplyCash not implemented")
+}
 func (UnimplementedFinanceServiceServer) CreateGAAPProfile(context.Context, *CreateGAAPProfileRequest) (*CreateGAAPProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateGAAPProfile not implemented")
 }
@@ -1844,6 +1876,42 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_SuggestCashApplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SuggestCashApplicationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).SuggestCashApplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_SuggestCashApplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).SuggestCashApplication(ctx, req.(*SuggestCashApplicationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_AutoApplyCash_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AutoApplyCashRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).AutoApplyCash(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_AutoApplyCash_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).AutoApplyCash(ctx, req.(*AutoApplyCashRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_CreateGAAPProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3851,6 +3919,14 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "SuggestCashApplication",
+			Handler:    _FinanceService_SuggestCashApplication_Handler,
+		},
+		{
+			MethodName: "AutoApplyCash",
+			Handler:    _FinanceService_AutoApplyCash_Handler,
+		},
 		{
 			MethodName: "CreateGAAPProfile",
 			Handler:    _FinanceService_CreateGAAPProfile_Handler,

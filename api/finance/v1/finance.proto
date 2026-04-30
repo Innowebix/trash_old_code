@@ -5,6 +5,8 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc SuggestCashApplication(SuggestCashApplicationRequest) returns (SuggestCashApplicationResponse);
+  rpc AutoApplyCash(AutoApplyCashRequest) returns (AutoApplyCashResponse);
   rpc CreateGAAPProfile(CreateGAAPProfileRequest) returns (CreateGAAPProfileResponse);
   rpc CreateStatutoryMapping(CreateStatutoryMappingRequest) returns (CreateStatutoryMappingResponse);
   rpc GenerateStatutoryReport(StatutoryReportRequest) returns (StatutoryReportResponse);
@@ -1009,4 +1011,34 @@ message StatutoryReportResponse {
   repeated StatutoryReportSection sections = 3;
   string total_actif = 4;
   string total_passif = 5;
+}
+
+message SuggestCashApplicationRequest {
+  string receipt_id = 1;
+}
+
+message CashApplicationMatch {
+  string invoice_id = 1;
+  string invoice_number = 2;
+  string customer_name = 3;
+  string invoice_amount = 4;
+  string outstanding_amount = 5;
+  string match_score = 6;   // 0‑100
+  string reason = 7;         // e.g., "Amount exact match", "Name + amount similarity"
+}
+
+message SuggestCashApplicationResponse {
+  string receipt_id = 1;
+  string receipt_amount = 2;
+  repeated CashApplicationMatch matches = 3;
+}
+
+message AutoApplyCashRequest {
+  string receipt_id = 1;
+  string invoice_id = 2;
+  string amount = 3;
+}
+
+message AutoApplyCashResponse {
+  string journal_entry_id = 1;
 }

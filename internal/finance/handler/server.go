@@ -927,6 +927,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 			 VALUES ($1, $2, $3, $4, $5)`,
 			req.ReceiptId, alloc.InvoiceId, alloc.AmountApplied, alloc.DiscountTaken, alloc.WriteOffAmount)
 		if err != nil {
+			log.Printf("Allocation insert error: %v", err)
 			return nil, status.Error(codes.Internal, "failed to record allocation")
 		}
 
