@@ -19,6 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	FinanceService_CreateTaxRegistration_FullMethodName         = "/finance.v1.FinanceService/CreateTaxRegistration"
+	FinanceService_CreateTaxExemption_FullMethodName            = "/finance.v1.FinanceService/CreateTaxExemption"
+	FinanceService_GenerateComplianceTaxFiling_FullMethodName   = "/finance.v1.FinanceService/GenerateComplianceTaxFiling"
 	FinanceService_GetReport_FullMethodName                     = "/finance.v1.FinanceService/GetReport"
 	FinanceService_CreateIntegrationProfile_FullMethodName      = "/finance.v1.FinanceService/CreateIntegrationProfile"
 	FinanceService_CreateIntegrationMapping_FullMethodName      = "/finance.v1.FinanceService/CreateIntegrationMapping"
@@ -130,6 +133,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type FinanceServiceClient interface {
+	CreateTaxRegistration(ctx context.Context, in *CreateTaxRegistrationRequest, opts ...grpc.CallOption) (*CreateTaxRegistrationResponse, error)
+	CreateTaxExemption(ctx context.Context, in *CreateTaxExemptionRequest, opts ...grpc.CallOption) (*CreateTaxExemptionResponse, error)
+	GenerateComplianceTaxFiling(ctx context.Context, in *GenerateComplianceTaxFilingRequest, opts ...grpc.CallOption) (*GenerateComplianceTaxFilingResponse, error)
 	GetReport(ctx context.Context, in *ReportRequest, opts ...grpc.CallOption) (*ReportResponse, error)
 	CreateIntegrationProfile(ctx context.Context, in *CreateIntegrationProfileRequest, opts ...grpc.CallOption) (*CreateIntegrationProfileResponse, error)
 	CreateIntegrationMapping(ctx context.Context, in *CreateIntegrationMappingRequest, opts ...grpc.CallOption) (*CreateIntegrationMappingResponse, error)
@@ -243,6 +249,36 @@ type financeServiceClient struct {
 
 func NewFinanceServiceClient(cc grpc.ClientConnInterface) FinanceServiceClient {
 	return &financeServiceClient{cc}
+}
+
+func (c *financeServiceClient) CreateTaxRegistration(ctx context.Context, in *CreateTaxRegistrationRequest, opts ...grpc.CallOption) (*CreateTaxRegistrationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateTaxRegistrationResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateTaxRegistration_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) CreateTaxExemption(ctx context.Context, in *CreateTaxExemptionRequest, opts ...grpc.CallOption) (*CreateTaxExemptionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateTaxExemptionResponse)
+	err := c.cc.Invoke(ctx, FinanceService_CreateTaxExemption_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *financeServiceClient) GenerateComplianceTaxFiling(ctx context.Context, in *GenerateComplianceTaxFilingRequest, opts ...grpc.CallOption) (*GenerateComplianceTaxFilingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GenerateComplianceTaxFilingResponse)
+	err := c.cc.Invoke(ctx, FinanceService_GenerateComplianceTaxFiling_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *financeServiceClient) GetReport(ctx context.Context, in *ReportRequest, opts ...grpc.CallOption) (*ReportResponse, error) {
@@ -1299,6 +1335,9 @@ func (c *financeServiceClient) ListPaymentTerms(ctx context.Context, in *ListPay
 // All implementations must embed UnimplementedFinanceServiceServer
 // for forward compatibility.
 type FinanceServiceServer interface {
+	CreateTaxRegistration(context.Context, *CreateTaxRegistrationRequest) (*CreateTaxRegistrationResponse, error)
+	CreateTaxExemption(context.Context, *CreateTaxExemptionRequest) (*CreateTaxExemptionResponse, error)
+	GenerateComplianceTaxFiling(context.Context, *GenerateComplianceTaxFilingRequest) (*GenerateComplianceTaxFilingResponse, error)
 	GetReport(context.Context, *ReportRequest) (*ReportResponse, error)
 	CreateIntegrationProfile(context.Context, *CreateIntegrationProfileRequest) (*CreateIntegrationProfileResponse, error)
 	CreateIntegrationMapping(context.Context, *CreateIntegrationMappingRequest) (*CreateIntegrationMappingResponse, error)
@@ -1414,6 +1453,15 @@ type FinanceServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedFinanceServiceServer struct{}
 
+func (UnimplementedFinanceServiceServer) CreateTaxRegistration(context.Context, *CreateTaxRegistrationRequest) (*CreateTaxRegistrationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTaxRegistration not implemented")
+}
+func (UnimplementedFinanceServiceServer) CreateTaxExemption(context.Context, *CreateTaxExemptionRequest) (*CreateTaxExemptionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateTaxExemption not implemented")
+}
+func (UnimplementedFinanceServiceServer) GenerateComplianceTaxFiling(context.Context, *GenerateComplianceTaxFilingRequest) (*GenerateComplianceTaxFilingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateComplianceTaxFiling not implemented")
+}
 func (UnimplementedFinanceServiceServer) GetReport(context.Context, *ReportRequest) (*ReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetReport not implemented")
 }
@@ -1748,6 +1796,60 @@ func RegisterFinanceServiceServer(s grpc.ServiceRegistrar, srv FinanceServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&FinanceService_ServiceDesc, srv)
+}
+
+func _FinanceService_CreateTaxRegistration_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTaxRegistrationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateTaxRegistration(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateTaxRegistration_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateTaxRegistration(ctx, req.(*CreateTaxRegistrationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_CreateTaxExemption_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTaxExemptionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).CreateTaxExemption(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_CreateTaxExemption_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).CreateTaxExemption(ctx, req.(*CreateTaxExemptionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FinanceService_GenerateComplianceTaxFiling_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateComplianceTaxFilingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FinanceServiceServer).GenerateComplianceTaxFiling(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FinanceService_GenerateComplianceTaxFiling_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FinanceServiceServer).GenerateComplianceTaxFiling(ctx, req.(*GenerateComplianceTaxFilingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _FinanceService_GetReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -3647,6 +3749,18 @@ var FinanceService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "finance.v1.FinanceService",
 	HandlerType: (*FinanceServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateTaxRegistration",
+			Handler:    _FinanceService_CreateTaxRegistration_Handler,
+		},
+		{
+			MethodName: "CreateTaxExemption",
+			Handler:    _FinanceService_CreateTaxExemption_Handler,
+		},
+		{
+			MethodName: "GenerateComplianceTaxFiling",
+			Handler:    _FinanceService_GenerateComplianceTaxFiling_Handler,
+		},
 		{
 			MethodName: "GetReport",
 			Handler:    _FinanceService_GetReport_Handler,

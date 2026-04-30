@@ -5,6 +5,9 @@ package finance.v1;
 option go_package = "github.com/innowebix/pkg/pb/finance/v1;financev1";
 
 service FinanceService {
+  rpc CreateTaxRegistration(CreateTaxRegistrationRequest) returns (CreateTaxRegistrationResponse);
+  rpc CreateTaxExemption(CreateTaxExemptionRequest) returns (CreateTaxExemptionResponse);
+  rpc GenerateComplianceTaxFiling(GenerateComplianceTaxFilingRequest) returns (GenerateComplianceTaxFilingResponse);
   rpc GetReport(ReportRequest) returns (ReportResponse);
   rpc CreateIntegrationProfile(CreateIntegrationProfileRequest) returns (CreateIntegrationProfileResponse);
   rpc CreateIntegrationMapping(CreateIntegrationMappingRequest) returns (CreateIntegrationMappingResponse);
@@ -877,4 +880,64 @@ message ReportResponse {
   repeated ChartSeries series = 3;
   repeated KPI kpis = 4;
   string raw_data_json = 5;
+}
+
+message TaxRegistration {
+  string id = 1;
+  string tenant_id = 2;
+  string legal_entity_code = 3;
+  string country_code = 4;
+  string tax_registration_number = 5;
+  string registration_type = 6;
+  bool is_default = 7;
+  string valid_from = 8;
+  string valid_to = 9;
+}
+
+message TaxExemptionCertificate {
+  string id = 1;
+  string tenant_id = 2;
+  string customer_id = 3;
+  string supplier_id = 4;
+  string certificate_number = 5;
+  string country_code = 6;
+  string tax_type = 7;
+  string valid_from = 8;
+  string valid_to = 9;
+  string document_reference = 10;
+}
+
+message CreateTaxRegistrationRequest {
+  string legal_entity_code = 1;
+  string country_code = 2;
+  string tax_registration_number = 3;
+  string registration_type = 4;
+  bool is_default = 5;
+  string valid_from = 6;
+  string valid_to = 7;
+}
+message CreateTaxRegistrationResponse { TaxRegistration registration = 1; }
+
+message CreateTaxExemptionRequest {
+  string customer_id = 1;
+  string supplier_id = 2;
+  string certificate_number = 3;
+  string country_code = 4;
+  string tax_type = 5;
+  string valid_from = 6;
+  string valid_to = 7;
+  string document_reference = 8;
+}
+message CreateTaxExemptionResponse { TaxExemptionCertificate exemption = 1; }
+
+message GenerateComplianceTaxFilingRequest {
+  string country_code = 1;
+  string state_province = 2;       // for US state‑level
+  int32 fiscal_year = 3;
+  int32 period_number = 4;
+  string legal_entity_code = 5;    // the specific entity filing
+}
+message GenerateComplianceTaxFilingResponse {
+  string filing_json = 1;          // jurisdiction‑specific format
+  string simulated_submission_status = 2;
 }
