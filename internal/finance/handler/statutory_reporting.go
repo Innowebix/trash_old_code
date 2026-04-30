@@ -15,7 +15,6 @@ func (s *FinanceServer) CreateGAAPProfile(ctx context.Context, req *financev1.Cr
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
-
 	var prof financev1.GAAPProfile
 	err := s.DB.QueryRowContext(ctx, `
 		INSERT INTO gaap_profiles (tenant_id, profile_code, profile_name, country_code, currency)
@@ -34,7 +33,6 @@ func (s *FinanceServer) CreateStatutoryMapping(ctx context.Context, req *finance
 	if tenantID == "" {
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
-
 	var mapping financev1.StatutoryCOAMapping
 	err := s.DB.QueryRowContext(ctx, `
 		INSERT INTO statutory_coa_mappings (tenant_id, gaap_profile_id, local_account_id, statutory_code, statutory_label, balance_type)
@@ -56,6 +54,7 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 
 	var assetSectionName, liabSectionName, reportName string
 	switch req.ReportCode {
+	// existing 8
 	case "FR_BALANCE_SHEET":
 		assetSectionName = "ACTIF (Assets)"
 		liabSectionName = "PASSIF (Liabilities & Equity)"
@@ -88,8 +87,37 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 		assetSectionName = "ACTIVO"
 		liabSectionName = "PASIVO + CAPITAL CONTABLE"
 		reportName = "Estado de Situación Financiera (Mexico NIF)"
+	// new 7
+	case "CN_BALANCE_SHEET":
+		assetSectionName = "资产 (ASSETS)"
+		liabSectionName = "负债和所有者权益 (LIABILITIES & EQUITY)"
+		reportName = "资产负债表 (China CAS Balance Sheet)"
+	case "KR_BALANCE_SHEET":
+		assetSectionName = "자산 (ASSETS)"
+		liabSectionName = "부채 및 자본 (LIABILITIES & EQUITY)"
+		reportName = "재무상태표 (South Korea K-IFRS Balance Sheet)"
+	case "CA_BALANCE_SHEET":
+		assetSectionName = "ASSETS"
+		liabSectionName = "LIABILITIES & SHAREHOLDERS' EQUITY"
+		reportName = "Statement of Financial Position (Canada ASPE/IFRS)"
+	case "ZA_BALANCE_SHEET":
+		assetSectionName = "ASSETS"
+		liabSectionName = "EQUITY & LIABILITIES"
+		reportName = "Statement of Financial Position (South Africa SA GAAP)"
+	case "RU_BALANCE_SHEET":
+		assetSectionName = "АКТИВ"
+		liabSectionName = "ПАССИВ"
+		reportName = "Бухгалтерский баланс (Russia RAP)"
+	case "SG_BALANCE_SHEET":
+		assetSectionName = "ASSETS"
+		liabSectionName = "LIABILITIES & EQUITY"
+		reportName = "Statement of Financial Position (Singapore SFRS)"
+	case "AE_BALANCE_SHEET":
+		assetSectionName = "ASSETS"
+		liabSectionName = "LIABILITIES & EQUITY"
+		reportName = "Statement of Financial Position (UAE IFRS)"
 	default:
-		return nil, status.Error(codes.Unimplemented, "only FR, UK, DE, JP, IN, AU, BR, MX balance sheets are implemented")
+		return nil, status.Error(codes.Unimplemented, "unsupported report code")
 	}
 
 	var profileCode string
@@ -121,11 +149,7 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 	for rows.Next() {
 		var code, label, balType, amtStr string
 		rows.Scan(&code, &label, &balType, &amtStr)
-		line := &financev1.StatutoryReportLine{
-			StatutoryCode:  code,
-			StatutoryLabel: label,
-			Amount:         amtStr,
-		}
+		line := &financev1.StatutoryReportLine{StatutoryCode: code, StatutoryLabel: label, Amount: amtStr}
 		amtRat, _ := new(big.Rat).SetString(amtStr)
 		if balType == "Asset" {
 			assetLines = append(assetLines, line)
@@ -140,16 +164,8 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 		GaapProfileCode: profileCode,
 		ReportName:      reportName,
 		Sections: []*financev1.StatutoryReportSection{
-			{
-				SectionName:  assetSectionName,
-				Lines:        assetLines,
-				SectionTotal: ratToDecimalString(totalAsset),
-			},
-			{
-				SectionName:  liabSectionName,
-				Lines:        liabLines,
-				SectionTotal: ratToDecimalString(totalLiab),
-			},
+			{SectionName: assetSectionName, Lines: assetLines, SectionTotal: ratToDecimalString(totalAsset)},
+			{SectionName: liabSectionName, Lines: liabLines, SectionTotal: ratToDecimalString(totalLiab)},
 		},
 		TotalActif:  ratToDecimalString(totalAsset),
 		TotalPassif: ratToDecimalString(totalLiab),
