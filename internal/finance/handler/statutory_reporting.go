@@ -4,8 +4,8 @@ import (
 	"context"
 	"math/big"
 
-	"github.com/innowebix/pkg/auth"
 	financev1 "github.com/innowebix/pkg/pb/finance/v1"
+	"github.com/innowebix/pkg/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -54,9 +54,23 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 		return nil, status.Error(codes.Unauthenticated, "tenant context missing")
 	}
 
-	// Only French Balance Sheet is implemented for now
-	if req.ReportCode != "FR_BALANCE_SHEET" {
-		return nil, status.Error(codes.Unimplemented, "only FR_BALANCE_SHEET is implemented")
+	// Supported report codes
+	var assetSectionName, liabSectionName, reportName string
+	switch req.ReportCode {
+	case "FR_BALANCE_SHEET":
+		assetSectionName = "ACTIF (Assets)"
+		liabSectionName = "PASSIF (Liabilities & Equity)"
+		reportName = "Bilan (French GAAP Balance Sheet)"
+	case "UK_BALANCE_SHEET":
+		assetSectionName = "ASSETS"
+		liabSectionName = "LIABILITIES & CAPITAL"
+		reportName = "Balance Sheet (UK GAAP)"
+	case "DE_BALANCE_SHEET":
+		assetSectionName = "AKTIVA (Vermögen)"
+		liabSectionName = "PASSIVA (Kapital)"
+		reportName = "Bilanz (German HGB Balance Sheet)"
+	default:
+		return nil, status.Error(codes.Unimplemented, "only FR_BALANCE_SHEET, UK_BALANCE_SHEET, DE_BALANCE_SHEET are implemented")
 	}
 
 	// Get the GAAP profile
@@ -82,11 +96,11 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 	}
 	defer rows.Close()
 
-	// Organize into sections: Actif (assets), Passif (liabilities + equity)
-	actifLines := []*financev1.StatutoryReportLine{}
-	passifLines := []*financev1.StatutoryReportLine{}
-	totalActif := new(big.Rat)
-	totalPassif := new(big.Rat)
+	// Organize into sections
+	assetLines := []*financev1.StatutoryReportLine{}
+	liabLines := []*financev1.StatutoryReportLine{}
+	totalAsset := new(big.Rat)
+	totalLiab := new(big.Rat)
 
 	for rows.Next() {
 		var code, label, balType, amtStr string
@@ -98,30 +112,30 @@ func (s *FinanceServer) GenerateStatutoryReport(ctx context.Context, req *financ
 		}
 		amtRat, _ := new(big.Rat).SetString(amtStr)
 		if balType == "Asset" {
-			actifLines = append(actifLines, line)
-			totalActif.Add(totalActif, amtRat)
+			assetLines = append(assetLines, line)
+			totalAsset.Add(totalAsset, amtRat)
 		} else {
-			passifLines = append(passifLines, line)
-			totalPassif.Add(totalPassif, amtRat)
+			liabLines = append(liabLines, line)
+			totalLiab.Add(totalLiab, amtRat)
 		}
 	}
 
 	return &financev1.StatutoryReportResponse{
 		GaapProfileCode: profileCode,
-		ReportName:      "Bilan (French GAAP Balance Sheet)",
+		ReportName:      reportName,
 		Sections: []*financev1.StatutoryReportSection{
 			{
-				SectionName:  "ACTIF (Assets)",
-				Lines:        actifLines,
-				SectionTotal: ratToDecimalString(totalActif),
+				SectionName:  assetSectionName,
+				Lines:        assetLines,
+				SectionTotal: ratToDecimalString(totalAsset),
 			},
 			{
-				SectionName:  "PASSIF (Liabilities & Equity)",
-				Lines:        passifLines,
-				SectionTotal: ratToDecimalString(totalPassif),
+				SectionName:  liabSectionName,
+				Lines:        liabLines,
+				SectionTotal: ratToDecimalString(totalLiab),
 			},
 		},
-		TotalActif:  ratToDecimalString(totalActif),
-		TotalPassif: ratToDecimalString(totalPassif),
+		TotalActif:  ratToDecimalString(totalAsset),
+		TotalPassif: ratToDecimalString(totalLiab),
 	}, nil
 }
