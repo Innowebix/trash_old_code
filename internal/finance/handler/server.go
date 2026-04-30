@@ -503,6 +503,7 @@ func (s *FinanceServer) PostSupplierInvoice(ctx context.Context, req *financev1.
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
+	s.notifyEvent(ctx, "invoice_approved", "supplier_invoice", req.InvoiceId, map[string]string{"invoice_id": req.InvoiceId, "status": "Approved"})
 	return &financev1.PostSupplierInvoiceResponse{JournalEntryId: journalID}, nil
 }
 
@@ -769,6 +770,7 @@ func (s *FinanceServer) PostCustomerInvoice(ctx context.Context, req *financev1.
 	if err := tx.Commit(); err != nil {
 		return nil, status.Error(codes.Internal, "failed to commit posting")
 	}
+	s.notifyEvent(ctx, "invoice_sent", "customer_invoice", req.InvoiceId, map[string]string{"invoice_id": req.InvoiceId, "status": "Sent"})
 	return &financev1.PostCustomerInvoiceResponse{JournalEntryId: journalID}, nil
 }
 
@@ -1011,6 +1013,7 @@ func (s *FinanceServer) PostReceipt(ctx context.Context, req *financev1.PostRece
 
 	s.publishEvent(tx, journalID, "Receipt", "finance.receipt.posted", map[string]interface{}{"receipt_id": req.ReceiptId, "journal_id": journalID})
 
+	s.notifyEvent(ctx, "payment_received", "receipt", req.ReceiptId, map[string]string{"receipt_id": req.ReceiptId, "status": "Allocated"})
 	return &financev1.PostReceiptResponse{JournalEntryId: journalID}, nil
 }
 

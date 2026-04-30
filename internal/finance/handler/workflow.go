@@ -63,6 +63,7 @@ func (s *FinanceServer) StartWorkflow(ctx context.Context, req *financev1.StartW
 	// Auto-assign the first approval task to a role or user (simplified: no task creation now, just instance)
 	// In a real engine, we'd create a task for the first approval step.
 
+	s.notifyEvent(ctx, "workflow_task_assigned", "workflow_instance", instanceID, map[string]string{"instance_id": instanceID})
 	return &financev1.StartWorkflowResponse{InstanceId: instanceID}, nil
 }
 
